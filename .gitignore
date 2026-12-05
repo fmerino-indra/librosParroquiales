@@ -87,3 +87,5 @@ build/
 ### CommunityMgmt ###
 /doc/pdf/**
 /mal/**
+/librosparroquiales-web/src/main/resources/db/passwords.txt
+/librosparroquiales-database/00-dump-librosparroquiales-202612010758.sql
