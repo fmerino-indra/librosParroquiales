@@ -107,6 +107,14 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
                     <release>21</release>
+                    <excludes>
+                      <exclude>**/module-info.java</exclude>
+                      <exclude>module-info.java</exclude>
+                    </excludes>
+                    <compilerArgs>
+                        <arg>-implicit:none</arg>
+                    </compilerArgs>
+                         
                 </configuration>
             </plugin>
             
