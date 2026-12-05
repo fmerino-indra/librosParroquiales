@@ -88,6 +88,20 @@
 
     </dependencies>
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+            </resource>
+        </resources>
+        <!-- 
+           
+            Para que una propiedad del pom.xml llegue a Spring Boot, siempre necesitas uno de estos tres puentes explícitos:
+                1. Filtrado de recursos: Escribir @spring.profiles.active@ dentro de application.yml para que Maven lo "imprima" en el archivo compilado.
+                2. Plugin de Maven: Configurar <profiles> dentro del <plugin>spring-boot-maven-plugin</plugin> (pero esto solo sirve si ejecutas mvn spring-boot:run por consola; Eclipse lo ignora al lanzar Launcher.main).
+                3. Argumento de JVM al arrancar: Pasar -Dspring.profiles.active=postgres en las Run Configurations de Eclipse o en el comando java -jar.
+
+        -->
         <plugins>
             <plugin>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -108,4 +122,26 @@
             
         </plugins>
     </build>
+    <profiles>
+        <profile>
+            <id>postgres</id>
+            <activation>
+                <activeByDefault>false</activeByDefault>
+            </activation>
+            <properties>
+                <spring.active.profile>postgres</spring.active.profile>
+            </properties>
+        </profile>
+        <profile>
+            <id>h2</id>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
+            <properties>
+                <spring.active.profile>h2</spring.active.profile>
+            </properties>
+        </profile>
+    </profiles>
+      
+    
 </project>

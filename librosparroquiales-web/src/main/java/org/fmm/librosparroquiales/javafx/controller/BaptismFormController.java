@@ -448,12 +448,13 @@ public class BaptismFormController extends AbstractFxController {
 	    
 	    // ... mapear el resto de campos
 	    
-	    // Addresses
+	    // Addresses [FMMP]
 	    father = baptismRequest.getFather();
 	    mother = baptismRequest.getMother();
-	    
-	    father.setAddress(fatherAddress);
-	    mother.setAddress(motherAddress);
+	    if (father != null)
+	    	father.setAddress(fatherAddress);
+	    if (mother != null)
+	    	mother.setAddress(motherAddress);
 	    
 	}
 

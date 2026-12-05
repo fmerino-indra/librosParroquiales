@@ -1,6 +1,7 @@
 package org.fmm.librosparroquiales.javafx;
 
 import org.fmm.librosparroquiales.common.config.LibrosParroquialesConfig;
+import org.springframework.boot.SpringApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 
@@ -17,10 +18,11 @@ public class Launcher {
 	}
 	*/
 	
-	public static ConfigurableApplicationContext springContext;
+	private static ConfigurableApplicationContext springContext;
 	
 	public static void main(String[] args) {
 		try {
+			checkFile(args);
             // 1. Arrancamos Spring Boot de forma clásica (desactivando el servidor web)
             // Cambia 'TuClaseApplicationDelModelo.class' por tu clase real con @SpringBootApplication
             springContext = new SpringApplicationBuilder(LibrosParroquialesConfig.class)
@@ -42,5 +44,14 @@ public class Launcher {
             e.printStackTrace();
             System.exit(1);
         }
+	}
+	
+	private static void checkFile(String[] args) {
+        ConfigurableApplicationContext context = SpringApplication.run(Launcher.class, args);
+        String appName = context.getEnvironment().getProperty("spring.application.name");
+        String datasourceUrl = context.getEnvironment().getProperty("spring.datasource.url");
+        System.out.println(appName);
+        System.out.println(datasourceUrl);
+		
 	}
 }

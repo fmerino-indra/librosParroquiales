@@ -8,7 +8,6 @@ import java.util.Map;
 
 import org.fmm.librosparroquiales.common.model.BaptismRequest;
 import org.fmm.librosparroquiales.common.service.BaptismRequestService;
-import org.fmm.librosparroquiales.javafx.Launcher;
 import org.springframework.data.domain.Page;
 
 import javafx.collections.FXCollections;
@@ -28,7 +27,7 @@ import javafx.scene.control.cell.PropertyValueFactory;
 // Importa aquí tu entidad real cuando corresponda:
 // import org.fmm.communitymgmt.model.BaptismRequest;
 
-public class DashboardController {
+public class DashboardController extends AbstractFxController{
 
     @FXML
     private TextField txtBuscar;
@@ -71,7 +70,7 @@ public class DashboardController {
         //colEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
 
         // 2. Cargar datos simulados (Esto se sustituirá por: baptismService.findLatestRequests())
-        baptismRequestService = (BaptismRequestService)Launcher.springContext.getBean("BaptismRequestService");
+        baptismRequestService = (BaptismRequestService)AbstractFxController.springContext.getBean("BaptismRequestService");
         System.out.println("Servicio del modelo recuperado con éxito: " + (baptismRequestService != null));
 
         

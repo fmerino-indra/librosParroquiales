@@ -42,6 +42,9 @@ testem.log
 Thumbs.db
 
 
+#Other files
+token_git.txt
+
 #Parte Java
 HELP.md
 target/

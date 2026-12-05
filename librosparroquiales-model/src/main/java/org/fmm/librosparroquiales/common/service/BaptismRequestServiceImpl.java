@@ -74,15 +74,16 @@ public class BaptismRequestServiceImpl implements BaptismRequestService {
 		
 		Optional<Person> aux = null;
 		Person auxPerson = null;
-		if (father.getPersonData().getId() != null) {
-			aux = personRepository.findById(father.getPersonData().getId());
-			if (aux.isPresent()) {
-				auxPerson = aux.get();
-				father.setPersonData(auxPerson);
+		if (father != null) {
+			if (father.getPersonData().getId() != null) {
+				aux = personRepository.findById(father.getPersonData().getId());
+				if (aux.isPresent()) {
+					auxPerson = aux.get();
+					father.setPersonData(auxPerson);
+				}
 			}
-		}
-		if (father != null)
 			relativeRepository.save(father);
+		}
 		if (mother != null)
 			relativeRepository.save(mother);
 		if (fatherGrandFather != null) {
