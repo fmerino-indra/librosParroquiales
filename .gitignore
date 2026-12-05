@@ -42,6 +42,9 @@ testem.log
 Thumbs.db
 
 
+#Other files
+token_git.txt
+
 #Parte Java
 HELP.md
 target/
@@ -84,4 +87,5 @@ build/
 ### CommunityMgmt ###
 /doc/pdf/**
 /mal/**
-/token_git.txt
+/librosparroquiales-web/src/main/resources/db/passwords.txt
+/librosparroquiales-database/00-dump-librosparroquiales-202612010758.sql

@@ -1,0 +1,17 @@
+spring:
+   jpa:
+      show-sql: true
+      hibernate:
+         ddl-auto: update
+      properties:
+#        hibernate.show-sql: true
+        hibernate.format_sql: true
+        hibernate.use_sql_comments: true
+        hibernate.default_schema: librosparroquiales
+#        hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+#   datasource:
+#      url: jdbc:h2:file:${user.home}/.local/share/librosparroquiales/db;MODE=PostgreSQL;DEFAULT_NULL_ORDERING=HIGH;INIT=CREATE SCHEMA IF NOT EXISTS librosparroquiales\;SET SCHEMA librosparroquiales
+#      username: sa
+#      password: 
+#      driverClassName: org.h2.Driver
