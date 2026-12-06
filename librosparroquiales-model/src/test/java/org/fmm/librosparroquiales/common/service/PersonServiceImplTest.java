@@ -15,6 +15,7 @@ import org.fmm.librosparroquiales.common.model.baptism.Mother;
 import org.fmm.librosparroquiales.common.repository.PersonRepository;
 import org.fmm.librosparroquiales.common.repository.RelativeRepository;
 import org.fmm.librosparroquiales.common.util.enums.GenderEnum;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -22,6 +23,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
+@Tag("unit")
 class PersonServiceImplTest {
 
     @Mock

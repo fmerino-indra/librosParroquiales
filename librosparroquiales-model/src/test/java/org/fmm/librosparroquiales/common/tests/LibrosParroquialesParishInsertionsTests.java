@@ -15,6 +15,7 @@ import org.fmm.librosparroquiales.common.repository.ParishRepository;
 import org.fmm.librosparroquiales.common.repository.PersonRepository;
 import org.fmm.librosparroquiales.common.testconfig.LibrosParroquialesCommonEntityTestConfiguration;
 import org.fmm.librosparroquiales.common.util.enums.GenderEnum;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
@@ -28,6 +29,7 @@ import org.springframework.test.context.ContextConfiguration;
 //@EntityScan(basePackages = {"org.fmm.communitymgmt.common.model","org.fmm.oauth2.common.model.model"})
 //@EnableJpaRepositories(basePackages = {"org.fmm.communitymgmt.common.repository","org.fmm.oauth2.common.model.repository"})
 
+@Tag("integration")
 @Rollback(false)
 @DataJpaTest
 // No reemplaces la base de datos real por una embebida.
@@ -38,73 +40,60 @@ class LibrosParroquialesParishInsertionsTests {
 
     @Autowired
     private ParishRepository parishRepository;
-	
     @Autowired
     private AddressRepository addressRepository;
-	
     @Autowired
     private ParishPriestRepository parishPriestRepository;
-	
     @Autowired
     private PersonRepository personRepository;
-    
-	@Test
-	//@Transactional
-	public void addMasterTypes() {
-		addParish();
-		addParishPriest();
-	}
 
-	private void addParish() {
-		Parish parish = new Parish();
-		Address address = new Address();
-		
-		parish.setName("San Pedro Regalado y San José de Calasanz");
-		
-		address.setStreetName("Plaza Peña Gudina");
-		address.setStreetNumber("1");
-		address.setPostalCode("28018");
-		address.setCity("Madrid");
-		address.setProvince("Madrid");
-		address.setCountry("España");
-		parish.setAddress(address);
-		
-		parish.setNif(null);
-		parish.setTfno("917862230");
-		address = addressRepository.save(address);
-		parish.setAddress(address);
-		parish = parishRepository.save(parish);
-		assertNotNull(parish.getId());
-	}
-	
-	private void addParishPriest() {
-		Optional<Parish> parishOptional = null;
-		Parish parish = null;
-		Person personData = new Person();
-		MobileNumber mobile = new MobileNumber();
-		
-		ParishPriest parishPriest = new ParishPriest();
-		parishOptional = parishRepository.findFullParish(1);
-		if (parishOptional.isPresent()) {
-			parish = parishOptional.get();
+    @Test
+    void addMasterTypes() {
+        addParish();
+        addParishPriest();
+    }
 
-			if (parish.getParishPriestList() != null && !parish.getParishPriestList().isEmpty()) 
-				return; 
-			mobile.setMobileNumber("610904743");
-			parishPriest.setActive(true);
-			
-			personData.setName("Edgar Pablo");
-			personData.setSurname1("Mena");
-			personData.setSurname2("Alcázar");
-			personData.setGender(GenderEnum.M);
-			personData.setMarried(false);
-			personData.addMobileNumber(mobile);
-			
-			personData = personRepository.save(personData);
-			
-			parishPriest.setPersonData(personData);
-			parishPriest.setParish(parish);
-			parishPriest = parishPriestRepository.save(parishPriest);
-		}
-	}
+    private void addParish() {
+        Parish parish = new Parish();
+        Address address = new Address();
+        parish.setName("San Pedro Regalado y San José de Calasanz");
+        address.setStreetName("Plaza Peña Gudina");
+        address.setStreetNumber("1");
+        address.setPostalCode("28018");
+        address.setCity("Madrid");
+        address.setProvince("Madrid");
+        address.setCountry("España");
+        parish.setAddress(address);
+        parish.setNif(null);
+        parish.setTfno("917862230");
+        address = addressRepository.save(address);
+        parish.setAddress(address);
+        parish = parishRepository.save(parish);
+        assertNotNull(parish.getId());
+    }
+
+    private void addParishPriest() {
+        Optional<Parish> parishOptional = parishRepository.findFullParish(1);
+        if (parishOptional.isPresent()) {
+            Parish parish = parishOptional.get();
+            if (parish.getParishPriestList() != null && !parish.getParishPriestList().isEmpty()) {
+                return;
+            }
+            MobileNumber mobile = new MobileNumber();
+            ParishPriest parishPriest = new ParishPriest();
+            Person personData = new Person();
+            mobile.setMobileNumber("610904743");
+            parishPriest.setActive(true);
+            personData.setName("Edgar Pablo");
+            personData.setSurname1("Mena");
+            personData.setSurname2("Alcázar");
+            personData.setGender(GenderEnum.M);
+            personData.setMarried(false);
+            personData.addMobileNumber(mobile);
+            personData = personRepository.save(personData);
+            parishPriest.setPersonData(personData);
+            parishPriest.setParish(parish);
+            parishPriestRepository.save(parishPriest);
+        }
+    }
 }
