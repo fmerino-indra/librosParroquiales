@@ -1,12 +1,16 @@
 package org.fmm.librosparroquiales.common.tests;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.fmm.librosparroquiales.common.model.Address;
 import org.fmm.librosparroquiales.common.model.Parish;
+import org.fmm.librosparroquiales.common.model.ParishPriest;
+import org.fmm.librosparroquiales.common.model.Person;
 import org.fmm.librosparroquiales.common.repository.ParishRepository;
 import org.fmm.librosparroquiales.common.testconfig.LibrosParroquialesCommonEntityTestConfiguration;
+import org.fmm.librosparroquiales.common.util.enums.GenderEnum;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
