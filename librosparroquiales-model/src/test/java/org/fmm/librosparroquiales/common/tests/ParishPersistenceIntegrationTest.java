@@ -8,6 +8,7 @@ import org.fmm.librosparroquiales.common.model.Address;
 import org.fmm.librosparroquiales.common.model.Parish;
 import org.fmm.librosparroquiales.common.model.ParishPriest;
 import org.fmm.librosparroquiales.common.model.Person;
+import org.fmm.librosparroquiales.common.repository.ParishPriestRepository;
 import org.fmm.librosparroquiales.common.repository.ParishRepository;
 import org.fmm.librosparroquiales.common.testconfig.LibrosParroquialesCommonEntityTestConfiguration;
 import org.fmm.librosparroquiales.common.util.enums.GenderEnum;
@@ -34,6 +35,9 @@ class ParishPersistenceIntegrationTest {
 
     @Autowired
     private ParishRepository parishRepository;
+    @Autowired 
+    private ParishPriestRepository parishPriestRepository;
+
     @Autowired
     private org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager entityManager;
 
@@ -77,6 +81,8 @@ class ParishPersistenceIntegrationTest {
         ParishPriest priest = new ParishPriest();
         priest.setPersonData(priestPerson);
         parish.addParishPriest(priest);
+        parishPriestRepository.save(priest);
+        
         parishRepository.flush();
         Integer parishId = parish.getId();
 
