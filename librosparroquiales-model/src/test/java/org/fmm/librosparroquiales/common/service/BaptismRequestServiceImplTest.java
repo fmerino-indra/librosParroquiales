@@ -10,12 +10,16 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 import org.fmm.librosparroquiales.common.model.BaptismRequest;
 import org.fmm.librosparroquiales.common.model.BaptismalCandidate;
 import org.fmm.librosparroquiales.common.model.Person;
 import org.fmm.librosparroquiales.common.model.baptism.Father;
+import org.fmm.librosparroquiales.common.model.baptism.GrandFather;
+import org.fmm.librosparroquiales.common.model.baptism.GrandMother;
 import org.fmm.librosparroquiales.common.model.baptism.Mother;
 import org.fmm.librosparroquiales.common.repository.BaptismRequestRepository;
 import org.fmm.librosparroquiales.common.repository.BaptismalCandidateRepository;
@@ -83,13 +87,13 @@ class BaptismRequestServiceImplTest {
         when(baptismalCandidateRepository.save(request.getCandidate())).thenReturn(request.getCandidate());
         when(baptismRequestRepository.save(request)).thenReturn(request);
 
-        var fatherGrandFather = new org.fmm.librosparroquiales.common.model.baptism.GrandFather();
+        GrandFather fatherGrandFather = new GrandFather();
         fatherGrandFather.setPersonData(new Person());
-        var fatherGrandMother = new org.fmm.librosparroquiales.common.model.baptism.GrandMother();
+        GrandMother fatherGrandMother = new GrandMother();
         fatherGrandMother.setPersonData(new Person());
-        var motherGrandFather = new org.fmm.librosparroquiales.common.model.baptism.GrandFather();
+        GrandFather motherGrandFather = new GrandFather();
         motherGrandFather.setPersonData(new Person());
-        var motherGrandMother = new org.fmm.librosparroquiales.common.model.baptism.GrandMother();
+        GrandMother motherGrandMother = new GrandMother();
         motherGrandMother.setPersonData(new Person());
         request.setFatherGrandFather(fatherGrandFather);
         request.setFatherGrandMother(fatherGrandMother);
@@ -119,20 +123,20 @@ class BaptismRequestServiceImplTest {
     @Test
     void createWithoutOptionalRelationsPersistsOnlyCandidateAndRequest() {
         BaptismRequest request = new BaptismRequest();
-        BaptismalCandidate candidate = request.getCandidate();
 
         BaptismRequest result = service.baptismRequestCreate(request);
 
         assertSame(request, result);
-        verify(baptismalCandidateRepository).save(candidate);
+        verify(baptismalCandidateRepository).save(request.getCandidate());
         verify(baptismRequestRepository).save(request);
         verifyNoInteractions(relativeRepository, personRepository);
     }
 
     @Test
-    void createWithOnlyMotherPersistsMotherAndDoesNotTouchOtherOptionalRepositories() {
+    void createWithOnlyMotherPersistsMotherAndDoesNotSaveOptionalPeople() {
         BaptismRequest request = new BaptismRequest();
         Mother mother = new Mother();
+        mother.setPersonData(new Person());
         request.setMother(mother);
 
         service.baptismRequestCreate(request);
@@ -141,6 +145,47 @@ class BaptismRequestServiceImplTest {
         verify(relativeRepository).save(mother);
         verify(baptismRequestRepository).save(request);
         verifyNoInteractions(personRepository);
+    }
+
+    @Test
+    void createRejectsAnyPresentRelativeWithoutPersonDataBeforePersistence() {
+        List<Consumer<BaptismRequest>> missingPersonDataRelations = List.of(
+                request -> request.setFather(new Father()),
+                request -> request.setMother(new Mother()),
+                request -> request.setFatherGrandFather(new GrandFather()),
+                request -> request.setFatherGrandMother(new GrandMother()),
+                request -> request.setMotherGrandFather(new GrandFather()),
+                request -> request.setMotherGrandMother(new GrandMother()));
+
+        for (Consumer<BaptismRequest> attachInvalidRelation : missingPersonDataRelations) {
+            BaptismRequest request = new BaptismRequest();
+            attachInvalidRelation.accept(request);
+
+            assertThrows(IllegalArgumentException.class, () -> service.baptismRequestCreate(request));
+        }
+
+        verifyNoInteractions(baptismalCandidateRepository, baptismRequestRepository, relativeRepository,
+                personRepository);
+    }
+
+    @Test
+    void createWithFatherWhosePersonAlreadyExistsReusesStoredPerson() {
+        BaptismRequest request = new BaptismRequest();
+        Father father = new Father();
+        Person providedPerson = new Person();
+        providedPerson.setId(7);
+        father.setPersonData(providedPerson);
+        request.setFather(father);
+        Person storedPerson = new Person();
+        storedPerson.setId(7);
+        when(personRepository.findById(7)).thenReturn(Optional.of(storedPerson));
+
+        service.baptismRequestCreate(request);
+
+        assertSame(storedPerson, father.getPersonData());
+        verify(personRepository).findById(7);
+        verify(relativeRepository).save(father);
+        verify(baptismRequestRepository).save(request);
     }
 
     @Test
@@ -219,8 +264,7 @@ class BaptismRequestServiceImplTest {
 
         assertSame(expected, result);
         Pageable expectedPageable = PageRequest.of(0, 20, Sort.by("br.appointment").descending());
-        verify(baptismRequestRepository).listBaptismRequestByCriterioAndDate(
-                "Ana", null, null, expectedPageable);
+        verify(baptismRequestRepository).listBaptismRequestByCriterioAndDate("Ana", null, null, expectedPageable);
     }
 
     @Test
@@ -229,15 +273,14 @@ class BaptismRequestServiceImplTest {
         LocalDate to = LocalDate.of(2024, 12, 31);
         Page<BaptismRequest> expected = org.mockito.Mockito.mock(Page.class);
         when(baptismRequestRepository.listBaptismRequestByCriterioAndDate(
-                org.mockito.ArgumentMatchers.eq("Synthetic Candidate"),
-                org.mockito.ArgumentMatchers.eq(from), org.mockito.ArgumentMatchers.eq(to), any(Pageable.class)))
-                .thenReturn(expected);
+                org.mockito.ArgumentMatchers.eq("Synthetic Candidate"), org.mockito.ArgumentMatchers.eq(from),
+                org.mockito.ArgumentMatchers.eq(to), any(Pageable.class))).thenReturn(expected);
 
         Page<BaptismRequest> result = service.getBaptismRequest("Synthetic Candidate", from, to);
 
         assertSame(expected, result);
-        verify(baptismRequestRepository).listBaptismRequestByCriterioAndDate(
-                "Synthetic Candidate", from, to, PageRequest.of(0, 20, Sort.by("br.appointment").descending()));
+        verify(baptismRequestRepository).listBaptismRequestByCriterioAndDate("Synthetic Candidate", from, to,
+                PageRequest.of(0, 20, Sort.by("br.appointment").descending()));
     }
 
     @Test
