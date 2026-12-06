@@ -1,6 +1,7 @@
 package org.fmm.librosparroquiales.common.service;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -30,6 +31,28 @@ class RelativeServiceImplTest {
         when(relativeRepository.save(relative)).thenReturn(savedRelative);
 
         assertSame(savedRelative, service.saveRelative(relative));
+        verify(relativeRepository).save(relative);
+    }
+
+    @Test
+    void saveRelativeReturnsInputWhenRepositoryReturnsSameInstance() {
+        Relative relative = new Relative();
+        when(relativeRepository.save(relative)).thenReturn(relative);
+
+        assertSame(relative, service.saveRelative(relative));
+        verify(relativeRepository).save(relative);
+    }
+
+    @Test
+    void saveRelativePropagatesRepositoryFailure() {
+        Relative relative = new Relative();
+        IllegalStateException failure = new IllegalStateException("save failed");
+        when(relativeRepository.save(relative)).thenThrow(failure);
+
+        IllegalStateException thrown = assertThrows(IllegalStateException.class,
+                () -> service.saveRelative(relative));
+
+        assertSame(failure, thrown);
         verify(relativeRepository).save(relative);
     }
 }
