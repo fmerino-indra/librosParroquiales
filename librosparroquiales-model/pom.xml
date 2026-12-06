@@ -104,5 +104,11 @@
         <test.groups>integration</test.groups>
       </properties>
     </profile>
+    <profile>
+      <id>old-integration-tests</id>
+      <properties>
+        <test.groups>old-integration</test.groups>
+      </properties>
+    </profile>
   </profiles>
 </project>

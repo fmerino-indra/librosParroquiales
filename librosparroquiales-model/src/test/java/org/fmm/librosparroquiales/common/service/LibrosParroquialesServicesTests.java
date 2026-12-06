@@ -15,7 +15,7 @@ import org.springframework.test.context.ContextConfiguration;
 
 @SpringBootTest
 @ContextConfiguration(classes = LibrosParroquialesCommonTestApplication.class)
-@Tag("integration")
+@Tag("old-integration")
 class LibrosParroquialesServicesTests {
 
     @Autowired
