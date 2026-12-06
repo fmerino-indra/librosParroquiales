@@ -1,52 +1,22 @@
 server:
-   port: 8888
+  port: 0
+
 spring:
-   jpa:
-      show-sql: true
-      database: POSTGRESQL
+  datasource:
+    url: jdbc:h2:mem:librosparroquiales-test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    show-sql: false
+    hibernate:
+      ddl-auto: create-drop
+    properties:
       hibernate:
-         ddl-auto: update
-      properties:
-#        hibernate.show-sql: true
-        hibernate.format_sql: true
-        hibernate.use_sql_comments: true
-#        hibernate.type.descriptor.sql.BasicBinder: TRACE
-   datasource:
-      platform: postgres
-      url: jdbc:postgresql://localhost:5432/librosparroquiales?currentSchema=librosparroquiales
-      username: acollyte
-      password: femema
-      driverClassName: org.postgresql.Driver
+        format_sql: false
+        use_sql_comments: false
 
 logging:
   level:
     root: WARN
-    org.hibernate.SQL: DEBUG
-#    org.hibernate.type: TRACE  # Muestra los valores de los parámetros
-#    org.hibernate.type.descriptor.sql: TRACE  # Muestra los valores de los parámetros
-#    org.hibernate.type.descriptor.sql.BasicBinder: TRACE  # Muestra los valores de los parámetros
-    org.fmm.librosparroquiales: DEBUG
-
-#    org.hibernate.type.descriptor.sql: TRACE
-    
-#    org.springframework.security: TRACE
-#    org.springframework.security.oauth2: TRACE
-#    org.springframework.security.authentication.ProviderManager: TRACE
-#    org.springframework.web.client.RestTemplate: TRACE
-
-#    org.springframework.web: DEBUG
-#    org.hibernate: DEBUG
-
-######
-#spring:
-#  jpa:
-#    show-sql: true
-#    properties:
-#      hibernate.format_sql: true
-#      hibernate.use_sql_comments: true
-
-#logging:
-#  level:
-#    org.hibernate.SQL: DEBUG
-#    org.hibernate.type.descriptor.sql: TRACE
-
+    org.fmm.librosparroquiales: WARN
