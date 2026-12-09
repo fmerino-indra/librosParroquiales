@@ -1,4 +1,4 @@
-package org.fmm.librosparroquiales.bootstrap;
+package org.fmm.librosparroquiales.db.h2.bootstrap;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -7,18 +7,21 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import org.fmm.librosparroquiales.db.EncryptedKeyStore;
-import org.fmm.librosparroquiales.db.EncryptedKeyStore.DatabaseCredentials;
-import org.fmm.librosparroquiales.db.H2EncryptedDatabaseInitializer;
+
+import org.fmm.librosparroquiales.db.h2.EncryptedKeyStore;
+import org.fmm.librosparroquiales.db.h2.EncryptedKeyStore.DatabaseCredentials;
+import org.fmm.librosparroquiales.db.h2.H2EncryptedDatabaseInitializer;
 import org.fmm.librosparroquiales.ui.MasterPasswordDialog;
 
-public final class H2BootstrapCoordinator {
+import javafx.stage.Stage;
+
+public final class H2PrepareProperties {
 
     private static final String DB_BASE_NAME = "db";
     private static final String KEY_FILE_NAME = "db-keys.enc";
     private static final String DB_USER = "sa";
 
-    private H2BootstrapCoordinator() {
+    private H2PrepareProperties() {
     }
 
     public static Path resolveAppDataDir() {
@@ -38,7 +41,7 @@ public final class H2BootstrapCoordinator {
      * Ejecuta el flujo completo antes de crear el contexto de Spring Boot.
      * Devuelve un mapa con las propiedades de datasource H2 o Optional.empty() si el usuario cancela.
      */
-    public static Optional<Map<String, Object>> prepareDatasourceProperties() {
+    public static Optional<Map<String, Object>> prepareDatasourceProperties(Stage primaryStage) {
         Path dataDir = resolveAppDataDir();
         Path dbFile = dataDir.resolve(DB_BASE_NAME + ".mv.db");
         Path keyFile = dataDir.resolve(KEY_FILE_NAME);
@@ -46,7 +49,7 @@ public final class H2BootstrapCoordinator {
         boolean firstSetup = !Files.exists(dbFile) || !Files.exists(keyFile);
 
         if (firstSetup) {
-            Optional<char[]> masterPassOpt = MasterPasswordDialog.promptForNewPassword();
+            Optional<char[]> masterPassOpt = MasterPasswordDialog.promptForNewPassword(primaryStage);
             if (masterPassOpt.isEmpty()) {
                 return Optional.empty();
             }

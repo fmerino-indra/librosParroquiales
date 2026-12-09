@@ -11,6 +11,8 @@ import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.layout.GridPane;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
 public final class MasterPasswordDialog {
 
@@ -51,11 +53,14 @@ public final class MasterPasswordDialog {
         }
     }
 
-    public static Optional<char[]> promptForNewPassword() {
+    public static Optional<char[]> promptForNewPassword(Stage primaryStage) {
         while (true) {
             Dialog<char[]> dialog = new Dialog<>();
             dialog.setTitle("Primera configuración");
             dialog.setHeaderText("Crea una contraseña maestra para proteger la base de datos");
+
+            dialog.initOwner(primaryStage);
+            dialog.initModality(Modality.WINDOW_MODAL);
 
             ButtonType okButtonType = new ButtonType("Crear", ButtonBar.ButtonData.OK_DONE);
             dialog.getDialogPane().getButtonTypes().addAll(okButtonType, ButtonType.CANCEL);

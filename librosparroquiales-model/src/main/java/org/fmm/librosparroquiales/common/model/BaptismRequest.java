@@ -201,7 +201,7 @@ public class BaptismRequest implements Serializable {
 	}
 	
 	public String getParentNames() {
-		return String.format("%s - %s", this.father.getPersonData().getName(), this.mother.getPersonData().getName());
+		return String.format("%s - %s", this.father != null ? this.father.getPersonData().getName():"N/A", this.mother != null ? this.mother.getPersonData().getName() : "N/A");
 	}
 
 	public LocalDate getRequestDate() {

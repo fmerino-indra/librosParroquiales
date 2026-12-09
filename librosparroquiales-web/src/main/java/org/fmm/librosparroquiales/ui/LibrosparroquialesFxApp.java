@@ -1,19 +1,12 @@
 package org.fmm.librosparroquiales.ui;
 
 import java.io.IOException;
-import java.util.Arrays;
-import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
-import org.fmm.librosparroquiales.bootstrap.H2BootstrapCoordinator;
 import org.fmm.librosparroquiales.common.config.LibrosParroquialesConfig;
 import org.fmm.librosparroquiales.javafx.controller.AbstractFxController;
 import org.springframework.boot.builder.SpringApplicationBuilder;
-import org.springframework.boot.context.event.ApplicationEnvironmentPreparedEvent;
-import org.springframework.context.ApplicationListener;
 import org.springframework.context.ConfigurableApplicationContext;
-import org.springframework.core.env.ConfigurableEnvironment;
 
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -27,7 +20,31 @@ import javafx.stage.Stage;
 public class LibrosparroquialesFxApp extends Application {
 
     private ConfigurableApplicationContext springContext;
+    
 
+    @Override
+    public void start(Stage primaryStage) {
+    	Label loadingLabel = new Label("Cargando aplicación y base de datos...");
+        primaryStage.setScene(new Scene(new StackPane(loadingLabel), 800, 600));
+        primaryStage.setTitle("Libros Parroquiales");
+        primaryStage.show();
+
+        CompletableFuture.supplyAsync(() -> {
+            SpringApplicationBuilder builder = new SpringApplicationBuilder(LibrosParroquialesConfig.class)
+            		.initializers(ctx -> ctx.getBeanFactory().registerSingleton("primaryStage", primaryStage));
+            return builder.run(getParameters().getRaw().toArray(String[]::new));
+        })
+        .whenComplete((ctx, ex) -> {
+        	this.springContext = ctx;
+            if (ex != null) {
+                Platform.runLater(() -> handleStartupError(primaryStage, ex));
+                return;
+            }
+            Platform.runLater(() -> startFX(primaryStage));
+        });    	
+    }
+
+    /*    
     @Override
     public void start(Stage primaryStage) {
         Optional<Map<String, Object>> dbProps = H2BootstrapCoordinator.prepareDatasourceProperties();
@@ -76,58 +93,35 @@ public class LibrosparroquialesFxApp extends Application {
             }
         })
         .thenAccept(ctx -> Platform.runLater(() -> {
-			try {
-				this.springContext = ctx;
-				AbstractFxController.setSpringContext(ctx);
-	    		FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/main-layout.fxml"));
-	            Parent root;
-				root = loader.load();
-	            primaryStage.setTitle("Libros Parroquiales");
-	            primaryStage.setScene(new Scene(root));//, 800, 600));
-	            primaryStage.setMinWidth(800);
-	            primaryStage.setMinHeight(600);
-	            primaryStage.show();
-			} catch (IOException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			}
-            
-    		
-        	
+        	startFX(primaryStage);
         }));
-/*
-        CompletableFuture
-                .supplyAsync(() -> new SpringApplicationBuilder(LibrosParroquialesConfig.class)
-                        .profiles("h2")
-                        .properties(dbProps.get())
-                        .run())
-                .thenAccept(ctx -> Platform.runLater(() -> {
-                    this.springContext = ctx;
-                    
-                    //Comprobación de perfil
-                    
-                    Environment env = ctx.getEnvironment();
-                    System.out.println("Perfiles activos: " + Arrays.toString(env.getActiveProfiles()));
-                    System.out.println("URL efectiva: " + env.getProperty("spring.datasource.url"));
-                    System.out.println("Driver efectivo: " + env.getProperty("spring.datasource.driver-class-name"));                    
-                    
-                    loadingLabel.setText("Aplicación lista");
-                    // Aquí puedes cargar tu FXML o escena principal usando springContext.getBean(...)
-                }))
-                .exceptionally(ex -> {
-                    Platform.runLater(() -> {
-                        MasterPasswordDialog.showError(
-                                "Error de arranque",
-                                "No se pudo inicializar el contexto de Spring Boot: "
-                                        + (ex.getCause() != null ? ex.getCause().getMessage() : ex.getMessage())
-                        );
-                        Platform.exit();
-                    });
-                    return null;
-                });
-*/                
     }
+*/
+    
+    
+    private Object handleStartupError(Stage primaryStage, Throwable ex) {
+		// TODO Auto-generated method stub
+		return null;
+	}
 
+	private void startFX(Stage primaryStage) {
+		try {
+			//this.springContext = ctx;
+			AbstractFxController.setSpringContext(this.springContext);
+    		FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/main-layout.fxml"));
+            Parent root;
+			root = loader.load();
+            primaryStage.setTitle("Libros Parroquiales");
+            primaryStage.setScene(new Scene(root));//, 800, 600));
+            primaryStage.setMinWidth(800);
+            primaryStage.setMinHeight(600);
+            primaryStage.show();
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+    }
+    
     @Override
     public void stop() throws Exception {
         if (springContext != null) {

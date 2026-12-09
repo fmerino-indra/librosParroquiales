@@ -146,7 +146,13 @@
 				                      <!-- Fila Padre -->
 				                      <HBox spacing="10.0" alignment="CENTER_LEFT">
 				                          <children>
-		                                      <fx:include fx:id="fatherAddressFragment" source="address/address-short-form-fragment.fxml" accessibleText="Dirección del Padre:"/>
+		                                      <fx:include fx:id="fatherAddressFragment" source="address/address-short-form-fragment.fxml" accessibleText="Dirección del Padre:">
+			                                     <properties>
+			                                         <panelTitle><String fx:value="Dirección del Padre" /></panelTitle>
+			                                         <modalTitle><String fx:value="Buscar Dirección del Padre" /></modalTitle>
+			                                     </properties>
+		                                      
+		                                      </fx:include>
 				<!--                         
 				                                <Label text="Dirección habitual Padre:" prefWidth="150.0" />
 				                                <TextField fx:id="txtDireccionPadre" editable="false" HBox.hgrow="ALWAYS" />
@@ -158,7 +164,13 @@
 				                      <!-- Fila Madre -->
 				                      <HBox spacing="10.0" alignment="CENTER_LEFT">
 				                          <children>
-		                                      <fx:include fx:id="motherAddressFragment" source="address/address-short-form-fragment.fxml" accessibleText="Dirección de la Madre:"/>
+		                                      <fx:include fx:id="motherAddressFragment" source="address/address-short-form-fragment.fxml" accessibleText="Dirección de la Madre:">
+                                                 <properties>
+                                                     <panelTitle><String fx:value="Dirección de la Madre" /></panelTitle>
+                                                     <modalTitle><String fx:value="Buscar Dirección de la Madre" /></modalTitle>
+                                                 </properties>
+                                              </fx:include>
+		                                      
 		        <!--                         
 				                                <Label text="Dirección habitual Madre:" prefWidth="150.0" />
 				                                <TextField fx:id="txtDireccionMadre" editable="false" HBox.hgrow="ALWAYS" />

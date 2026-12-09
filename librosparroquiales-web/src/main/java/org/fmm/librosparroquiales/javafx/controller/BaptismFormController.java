@@ -129,6 +129,9 @@ public class BaptismFormController extends AbstractFxController {
 	
     
     private Person celebrant;
+
+    private boolean esMayorEdad = true;
+    private boolean esDireccionCommun = true;
     
     @FXML
     public void initialize() {
@@ -202,7 +205,9 @@ public class BaptismFormController extends AbstractFxController {
         //if (baptismRequest )
         
         commonShortAddressFragmentController.setIdentifier("COMMONADDRESS");
-        
+        fatherAddressFragmentController.setIdentifier("FATHERADDRESS");
+        motherAddressFragmentController.setIdentifier("MOTHERADDRESS");
+
         
         
         //btnToggleMayor.setDisable(true);
@@ -249,7 +254,7 @@ public class BaptismFormController extends AbstractFxController {
             panelDireccionCandidatoMayor.setManaged(true);
             //addressMayorFragmentController.displayAddress(this.baptismRequest.getCandidate().getAddress());
             addressMayorFragmentController.setSelectedAddress(this.baptismRequest.getCandidate().getAddress());
-            
+            this.esMayorEdad = true;
         } else {
             lblBadgeEdad.setText("Menor de edad");
             // Azul clásico indicando minoría de edad
@@ -258,7 +263,7 @@ public class BaptismFormController extends AbstractFxController {
         	System.out.println("[FMMP] Menor selected");
             panelDireccionCandidatoMayor.setVisible(false);
             panelDireccionCandidatoMayor.setManaged(false);
-            
+            this.esMayorEdad = false;
         }
     }
     private boolean isAdult(LocalDate birthDate) {
@@ -419,14 +424,19 @@ public class BaptismFormController extends AbstractFxController {
 	        this.baptismRequest = new BaptismRequest();
 	        baptismalCandidate = new BaptismalCandidate();
 	        this.baptismRequest.setCandidate(baptismalCandidate);
-	        address = new Address();
-	        baptismalCandidate.setAddress(address);
+	        //address = new Address();
 	        
 	        // ... instanciar candidate, personData, etc.
 	    } else {
 	    	baptismalCandidate = baptismRequest.getCandidate();
-	    	address = baptismalCandidate.getAddress();
-	    	
+	    	if (esMayorEdad) {
+	    		address = candidateAddress;
+	    	} else if (esDireccionCommun) {
+	    		address = commonAddress;
+	    	} else {
+	    		address = fatherAddress;
+	    	}
+	        baptismalCandidate.setAddress(address);
 	    }
 	    // Step 1
 	    var person = this.baptismRequest.getCandidate().getPersonData();
@@ -696,7 +706,9 @@ public class BaptismFormController extends AbstractFxController {
     void actionSeparateModelAddresses(Address address) {
         this.fatherAddress = address;
         this.motherAddress = address;
-        this.candidateAddress = address;
+        
+        //this.candidateAddress = address;
+        this.candidateAddress = null;
         this.setCommonAddress(null);
 //    	this.commonAddress = null;
     }
@@ -747,6 +759,10 @@ public class BaptismFormController extends AbstractFxController {
         this.fatherAddress = null;
         this.motherAddress = null;
         this.candidateAddress = null;
+        
+        this.fatherAddress = unificada;
+        this.motherAddress = unificada;
+        
     	
     }
     
@@ -825,8 +841,45 @@ public class BaptismFormController extends AbstractFxController {
     // 3. Métodos finales donde resides tu lógica
     private void handleAddressSelected(AddressSelectedEvent event) {
         // Tu lógica aquí
+		if (event.getSource().equals("COMMONADDRESS"))
+			handleCommonAddressSelected(event);
+		else if (event.getSource().equals("FATHERADDRESS"))
+			handleFatherAddressSelected(event);
+		else if (event.getSource().equals("MOTHERADDRESS"))
+			handleMotherAddressSelected(event);
+		
+		/*
+		Father father = null;
+		if (newValue != null) {
+			father = searchFatherFromPerson(newValue);
+			this.father=father;
+			
+			if (this.father.getAddress() != null && this.baptismRequest.isCommonAddress()) {
+				setCommonAddress(father.getAddress());
+			}
+		} else {
+			this.father = null;
+		}
+		this.baptismRequest.setFather(father);
+    	*/
     }
 
+	private void handleCommonAddressSelected(AddressSelectedEvent event) {
+		Address newValue = null;
+		newValue=event.getCurrent();
+		unificarAddresses(newValue);
+	}
+	
+	private void handleFatherAddressSelected(AddressSelectedEvent event) {
+		Address newValue = null;
+		newValue=event.getCurrent();
+		this.fatherAddress = newValue;
+	}
+	private void handleMotherAddressSelected(AddressSelectedEvent event) {
+		Address newValue = null;
+		newValue=event.getCurrent();
+		this.motherAddress = newValue;
+	}
 	private void handlePersonSelected(PersonSelectedEvent event) {
 		if (event.getSource().equals("FATHER"))
 			handleFatherEvent(event);
