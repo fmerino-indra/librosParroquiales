@@ -34,7 +34,8 @@ public class Relative {
     @JoinColumn(name = "person_data", nullable = false)
     private Person personData;
 
-    @ManyToOne(cascade = CascadeType.ALL)
+//    @ManyToOne(cascade = CascadeType.ALL)
+    @ManyToOne
     @JoinColumn(name = "address_id")
     private Address address;
 

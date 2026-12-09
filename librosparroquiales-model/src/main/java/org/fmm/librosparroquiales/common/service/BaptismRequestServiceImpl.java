@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.fmm.librosparroquiales.common.model.Address;
 import org.fmm.librosparroquiales.common.model.BaptismRequest;
 import org.fmm.librosparroquiales.common.model.BaptismalCandidate;
 import org.fmm.librosparroquiales.common.model.Person;
@@ -18,6 +19,7 @@ import org.fmm.librosparroquiales.common.model.baptism.Father;
 import org.fmm.librosparroquiales.common.model.baptism.GrandFather;
 import org.fmm.librosparroquiales.common.model.baptism.GrandMother;
 import org.fmm.librosparroquiales.common.model.baptism.Mother;
+import org.fmm.librosparroquiales.common.repository.AddressRepository;
 import org.fmm.librosparroquiales.common.repository.BaptismRequestRepository;
 import org.fmm.librosparroquiales.common.repository.BaptismalCandidateRepository;
 import org.fmm.librosparroquiales.common.repository.PersonRepository;
@@ -47,6 +49,8 @@ public class BaptismRequestServiceImpl implements BaptismRequestService {
     private RelativeRepository relativeRepository;
     @Autowired
     private PersonRepository personRepository;
+    @Autowired
+    private AddressRepository addressRepository;
 
     @Override
     public Page<BaptismRequest> getBaptismRequest(String criterio, LocalDate from, LocalDate to) {
@@ -73,35 +77,65 @@ public class BaptismRequestServiceImpl implements BaptismRequestService {
         Person godfather = baptismRequest.getGodFather();
         Person godmother = baptismRequest.getGodMother();
         Person celebrant = baptismRequest.getMinister();
-
+        
+        Person aux = null;
+        
         candidate = baptismalCandidateRepository.save(candidate);
 
+        
+        
         if (father != null) {
             Integer personId = father.getPersonData().getId();
+            Address address = father.getAddress();
+            if (address != null) {
+            	address = addressRepository.save(address);
+            	father.setAddress(address);
+            }
             if (personId != null) {
                 Optional<Person> existingPerson = personRepository.findById(personId);
                 existingPerson.ifPresent(father::setPersonData);
+            } else {
+            	aux = personRepository.save(father.getPersonData());
             }
             relativeRepository.save(father);
         }
         if (mother != null) {
+        	mother = (Mother)saveRelativePersonDataPersonId(mother);
+        	/*
+        	Integer personId = mother.getPersonData().getId();
+        	if (personId != null) {
+        		Optional<Person> existingPerson = personRepository.findById(personId);
+        		existingPerson.ifPresent(mother::setPersonData);
+        	} else {
+        		aux = personRepository.save(mother.getPersonData());
+        		mother.setPersonData(aux);
+        	}
             relativeRepository.save(mother);
+            */
         }
         if (fatherGrandFather != null) {
-            fatherGrandFather.setPersonData(personRepository.save(fatherGrandFather.getPersonData()));
-            relativeRepository.save(fatherGrandFather);
+        	fatherGrandFather = (GrandFather)saveRelativePersonDataPersonId(fatherGrandFather);
+
+//            fatherGrandFather.setPersonData(personRepository.save(fatherGrandFather.getPersonData()));
+//            relativeRepository.save(fatherGrandFather);
         }
         if (fatherGrandMother != null) {
-            fatherGrandMother.setPersonData(personRepository.save(fatherGrandMother.getPersonData()));
-            relativeRepository.save(fatherGrandMother);
+        	fatherGrandMother = (GrandMother)saveRelativePersonDataPersonId(fatherGrandMother);
+
+//            fatherGrandMother.setPersonData(personRepository.save(fatherGrandMother.getPersonData()));
+//            relativeRepository.save(fatherGrandMother);
         }
         if (motherGrandFather != null) {
-            motherGrandFather.setPersonData(personRepository.save(motherGrandFather.getPersonData()));
-            relativeRepository.save(motherGrandFather);
+        	motherGrandFather = (GrandFather)saveRelativePersonDataPersonId(motherGrandFather);
+        	
+//            motherGrandFather.setPersonData(personRepository.save(motherGrandFather.getPersonData()));
+//            relativeRepository.save(motherGrandFather);
         }
         if (motherGrandMother != null) {
-            motherGrandMother.setPersonData(personRepository.save(motherGrandMother.getPersonData()));
-            relativeRepository.save(motherGrandMother);
+        	motherGrandMother = (GrandMother)saveRelativePersonDataPersonId(motherGrandMother);
+
+//            motherGrandMother.setPersonData(personRepository.save(motherGrandMother.getPersonData()));
+//            relativeRepository.save(motherGrandMother);
         }
         if (godfather != null) {
             godfather = personRepository.save(godfather);
@@ -121,6 +155,26 @@ public class BaptismRequestServiceImpl implements BaptismRequestService {
         return baptismRequest;
     }
 
+    private Relative saveRelativePersonDataPersonId(Relative relative) {
+        Person aux = null;
+    	
+    	Integer personId = relative.getPersonData().getId();
+        Address address = relative.getAddress();
+        if (address != null) {
+        	address = addressRepository.save(address);
+        	relative.setAddress(address);
+        }
+    	
+    	if (personId != null) {
+    		Optional<Person> existingPerson = personRepository.findById(personId);
+    		existingPerson.ifPresent(relative::setPersonData);
+    	} else {
+    		aux = personRepository.save(relative.getPersonData());
+    		relative.setPersonData(aux);
+    	}
+        return relativeRepository.save(relative);
+    }
+    
     private void validateRelativePersonData(Relative relative, String relationName) {
         if (relative != null && relative.getPersonData() == null) {
             throw new IllegalArgumentException("The " + relationName + " must have person data");

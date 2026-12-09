@@ -1,4 +1,4 @@
-package org.fmm.librosparroquiales.db;
+package org.fmm.librosparroquiales.db.h2;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
