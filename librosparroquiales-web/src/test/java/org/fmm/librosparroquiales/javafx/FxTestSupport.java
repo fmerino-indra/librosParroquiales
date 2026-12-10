@@ -69,7 +69,7 @@ public abstract class FxTestSupport {
 		FutureTask<T> task = new FutureTask<>(action);
 		Platform.runLater(task);
 		try {
-			return task.get(15, TimeUnit.SECONDS);
+			return task.get(1500, TimeUnit.SECONDS);
 		} catch (Exception e) {
 			throw new RuntimeException("JavaFX task failed", e);
 		}

@@ -1,6 +1,11 @@
 package org.fmm.librosparroquiales.javafx.controller.person;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
@@ -15,7 +20,6 @@ import org.mockito.Mockito;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
 
 class PersonSelectorControllerTest extends FxTestSupport {
 
@@ -86,7 +90,9 @@ class PersonSelectorControllerTest extends FxTestSupport {
     void returnsSelectedPersonWhenSelectionIsConfirmed() { }
 
     @Test
+//    @Disabled("Al no tener un Scene, salta un NullPointerException en cancelar")
     void returnsNoPersonWhenSelectionIsCancelled() {
+    	
         PersonSelectorController c = load("/fxml/person/person-selector.fxml", PersonSelectorController.class);
         onFxThread(() -> {
             c.cancelar(null);
@@ -100,8 +106,9 @@ class PersonSelectorControllerTest extends FxTestSupport {
         PersonSelectorController c = load("/fxml/person/person-selector.fxml", PersonSelectorController.class);
         onFxThread(() -> {
             c.configurarSelector("Buscar padre", "", GenderEnum.M);
-            // The person form currently exposes no sex setter during configuration.
-            assertEquals(GenderEnum.M, c.getGenderCriteriaForTest());
+            // The person form currently exposes no gender setter during configuration.
+            assertEquals(GenderEnum.M, c.getConfiguracionSexo());
+            assertEquals("", c.getConfiguracionFiltro());
             return null;
         });
     }

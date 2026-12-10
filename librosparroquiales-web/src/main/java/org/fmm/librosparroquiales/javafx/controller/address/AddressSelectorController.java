@@ -1,11 +1,13 @@
 package org.fmm.librosparroquiales.javafx.controller.address;
 
 import org.fmm.librosparroquiales.common.model.Address;
+import org.fmm.librosparroquiales.javafx.controller.AbstractFxModalController;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -14,7 +16,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-public class AddressSelectorController {
+public class AddressSelectorController extends AbstractFxModalController {
 
     @FXML private TextField txtFiltroDireccion;
     
@@ -128,7 +130,8 @@ public class AddressSelectorController {
 */
         // Asignamos el resultado y cerramos la ventana modal
         this.direccionSeleccionada = nuevaAddress;
-        cerrarVentana();
+        //cerrarVentana();
+        cerrarModal();
     }
 
     // --- ACCIONES DE LA BOTONERA INFERIOR ---
@@ -138,7 +141,9 @@ public class AddressSelectorController {
         Address seleccion = tableDirecciones.getSelectionModel().getSelectedItem();
         if (seleccion != null) {
             this.direccionSeleccionada = seleccion;
-            cerrarVentana();
+//            cerrarVentana();
+            cerrarModal();
+            
         } else {
             Alert alert = new Alert(Alert.AlertType.INFORMATION);
             alert.setTitle("Selección requerida");
@@ -151,13 +156,22 @@ public class AddressSelectorController {
     @FXML
     void cerrar(ActionEvent event) {
         this.direccionSeleccionada = null;
-        cerrarVentana();
+//        cerrarVentana();
+        cerrarModal();
+        
     }
 
-    private void cerrarVentana() {
-        Stage stage = (Stage) txtFiltroDireccion.getScene().getWindow();
-        stage.close();
+    void cerrarModal() {
+        // Cerramos la ventana actual (modal)
+        Scene scene = txtFiltroDireccion.getScene();
+        this.cerrarModal(scene);
     }
+    
+    
+//    private void cerrarVentana() {
+//        Stage stage = (Stage) txtFiltroDireccion.getScene().getWindow();
+//        stage.close();
+//    }
 
     private void limpiarCamposAlta() {
     	addressFragmentController.limpiarCampos();
