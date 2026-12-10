@@ -5,7 +5,6 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
 
 import org.fmm.librosparroquiales.common.service.BaptismRequestService;
 import org.fmm.librosparroquiales.common.service.PersonService;
@@ -27,7 +26,7 @@ public abstract class FxTestSupport {
     protected static PersonService personService;
 
     @BeforeAll
-    static void startJavaFx() throws Exception {
+    protected static void startJavaFx() throws Exception {
         CountDownLatch started = new CountDownLatch(1);
         try {
             Platform.startup(started::countDown);
@@ -48,7 +47,7 @@ public abstract class FxTestSupport {
     }
 
     @AfterAll
-    static void stopJavaFx() {
+    protected static void stopJavaFx() {
         AbstractFxController.setSpringContext(null);
         Platform.exit();
     }
