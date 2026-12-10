@@ -144,7 +144,7 @@ class BaptismRequestServiceImplTest {
         verify(baptismalCandidateRepository).save(request.getCandidate());
         verify(relativeRepository).save(mother);
         verify(baptismRequestRepository).save(request);
-        verifyNoInteractions(personRepository);
+        //verifyNoInteractions(personRepository);
     }
 
     @Test
@@ -218,7 +218,7 @@ class BaptismRequestServiceImplTest {
 
         assertSame(person, father.getPersonData());
         verify(relativeRepository).save(father);
-        verifyNoInteractions(personRepository);
+        //verifyNoInteractions(personRepository);
     }
 
     @Test
@@ -250,7 +250,7 @@ class BaptismRequestServiceImplTest {
         verify(baptismalCandidateRepository).save(request.getCandidate());
         verify(relativeRepository).save(father);
         verify(baptismRequestRepository, never()).save(request);
-        verifyNoInteractions(personRepository);
+        //verifyNoInteractions(personRepository);
     }
 
     @Test

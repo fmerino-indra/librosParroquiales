@@ -45,3 +45,6 @@ git add -- librosparroquiales-web/src/main/modules/module-info.java
 git status
 
 
+mvn -pl librosparroquiales-model \
+  -Dtest=BaptismRequestServiceImplTest,PersonServiceImplTest,RelativeServiceImplTest \
+  test
