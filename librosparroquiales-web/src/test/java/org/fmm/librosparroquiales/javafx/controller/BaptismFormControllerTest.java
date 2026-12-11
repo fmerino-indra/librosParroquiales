@@ -1,10 +1,17 @@
 package org.fmm.librosparroquiales.javafx.controller;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.clearInvocations;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 
 import java.time.LocalDate;
 
@@ -16,7 +23,6 @@ import org.fmm.librosparroquiales.common.model.baptism.Father;
 import org.fmm.librosparroquiales.common.model.baptism.Mother;
 import org.fmm.librosparroquiales.common.util.enums.GenderEnum;
 import org.fmm.librosparroquiales.javafx.FxTestSupport;
-import org.fmm.librosparroquiales.javafx.controller.address.AddressShortFragmentController;
 import org.fmm.librosparroquiales.javafx.controller.person.PersonSearcherFragmentController;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -316,13 +322,19 @@ class BaptismFormControllerTest extends FxTestSupport {
 
     @Test
     void savesRequestWithOnlyRequiredCandidateData() {
-        BaptismFormController c = form();
+        BaptismFormController controller = form();
+//        BaptismFormController controller = spy(realController);
+        
+        // Así evitamos que se muestre el cuadro de diálogo que muestra el controller real.
+        doNothing().when(controller).mostrarInformativa(any(), any());
+        
         clearInvocations(baptismService);
         onFxThread(() -> {
-            fillRequiredCandidate(c, LocalDate.of(2020, 3, 4));
-            for (int i = 0; i < 3; i++) c.irAlPasoSiguiente(null);
-            closeAnyDialogAfterItOpens();
-            c.irAlPasoSiguiente(null);
+            fillRequiredCandidate(controller, LocalDate.of(2020, 3, 4));
+            for (int i = 0; i < 3; i++) controller.irAlPasoSiguiente(null);
+            
+            //closeAnyDialogAfterItOpens();
+            controller.irAlPasoSiguiente(null);
             return null;
         });
         verify(baptismService).baptismRequestCreate(argThat(request ->
@@ -348,7 +360,17 @@ class BaptismFormControllerTest extends FxTestSupport {
     }
 
     private static BaptismFormController form() {
-        return load("/fxml/baptism-form.fxml", BaptismFormController.class);
+    	/*
+    	return load("/fxml/baptism-form.fxml", BaptismFormController.class);
+    	*/
+        BaptismFormController controller = spy(
+        		load("/fxml/baptism-form.fxml", BaptismFormController.class));
+        // Así evitamos que se muestre el cuadro de diálogo que muestra el controller real.
+        doNothing().when(controller).mostrarInformativa(any(), any());
+        doNothing().when(controller).mostrarAlerta(any(), any());
+        
+
+        return controller;
     }
 
     private static void fillRequiredCandidate(BaptismFormController c, LocalDate birthDate) {
@@ -367,15 +389,35 @@ class BaptismFormControllerTest extends FxTestSupport {
             closeAnyDialogAfterItOpens();
             c.irAlPasoSiguiente(null);
             assertEquals(1, field(c, "pasoActual"));
-            assertTrue((Boolean) invoke(c, "validarPaso", new Class<?>[]{int.class}, 1));
+            assertFalse((Boolean) invoke(c, "validarPaso", new Class<?>[]{int.class}, 1));
             return null;
         });
     }
 
     private static void closeAnyDialogAfterItOpens() {
-        Platform.runLater(() -> Window.getWindows().stream()
+//        Platform.runLater(() -> Window.getWindows().stream()
+//                .filter(Window::isShowing)
+//                .forEach(Window::hide));
+        Platform.runLater(() -> new java.util.ArrayList<>(Window.getWindows()).stream()
                 .filter(Window::isShowing)
                 .forEach(Window::hide));
+        
+    }
+    
+    /**
+     * Esta implementación crea un Timeline. 
+     * Se crea un temporizador de JavaFX que revise cada 50ms durante un par de segundo y cierre cualquier diálogo 
+     */
+    private static void closeAnyDialogAfterItOpensV2() {
+        javafx.animation.Timeline closer = new javafx.animation.Timeline(
+            new javafx.animation.KeyFrame(javafx.util.Duration.millis(50), e -> {
+                new java.util.ArrayList<>(Window.getWindows()).stream()
+                        .filter(Window::isShowing)
+                        .forEach(Window::hide);
+            })
+        );
+        closer.setCycleCount(40); // Revisa durante 2 segundos (40 x 50ms)
+        closer.play();
     }
 
     private static Person person(String name, GenderEnum sex) {

@@ -442,15 +442,22 @@ public class BaptismFormController extends AbstractFxController {
 	    var person = this.baptismRequest.getCandidate().getPersonData();
 	    
 	    // Sincronizamos el estado de la interfaz hacia el modelo de datos
-	    person.setName(txtCanNombre.getText().trim());
-	    person.setSurname1(txtCanApellido1.getText().trim());
-	    person.setSurname2(txtCanApellido2.getText().trim());
-	    person.setBirthday(dpCanFechaNac.getValue());
+	    if (!"".equals(txtCanNombre.getText()))
+	    	person.setName(txtCanNombre.getText().trim());
+	    if (!"".equals(txtCanApellido1.getText()))
+	    	person.setSurname1(txtCanApellido1.getText().trim());
+	    if (!"".equals(txtCanApellido2.getText()))
+	    	person.setSurname2(txtCanApellido2.getText().trim());
+	    if (dpCanFechaNac.getValue() != null)
+	    	person.setBirthday(dpCanFechaNac.getValue());
+
 	    person.setGender(genderFragmentController.getGender());
 	    person.setMarried(false);
 	    
 	    baptismalCandidate.setActive(true);
-	    baptismalCandidate.setBirthLocation(txtCanLugarNac.getText().trim());
+	    
+	    if (txtCanLugarNac.getText() != null && !"".equals(txtCanLugarNac.getText()))
+	    	baptismalCandidate.setBirthLocation(txtCanLugarNac.getText().trim());
 
 	    if (dpFechaCeleb.getValue() != null)
 	    	this.baptismRequest.setAppointment(dpFechaCeleb.getValue());
@@ -526,7 +533,7 @@ public class BaptismFormController extends AbstractFxController {
         // Aquí podrías resetear el formulario o mandar al usuario de vuelta al buscador general
     }
 
-    private void mostrarAlerta(String titulo, String mensaje) {
+    protected void mostrarAlerta(String titulo, String mensaje) {
         Alert alert = new Alert(Alert.AlertType.WARNING);
         alert.setTitle(titulo);
         alert.setHeaderText(null);
@@ -534,7 +541,7 @@ public class BaptismFormController extends AbstractFxController {
         alert.showAndWait();
     }
 
-    private void mostrarInformativa(String titulo, String mensaje) {
+    protected void mostrarInformativa(String titulo, String mensaje) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle(titulo);
         alert.setHeaderText(null);
