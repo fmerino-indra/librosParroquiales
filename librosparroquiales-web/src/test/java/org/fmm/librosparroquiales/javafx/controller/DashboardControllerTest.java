@@ -1,11 +1,13 @@
 package org.fmm.librosparroquiales.javafx.controller;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.clearInvocations;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -47,10 +49,12 @@ class DashboardControllerTest extends FxTestSupport {
 
     @Test
     void searchesUsingEnteredText() {
+        Page<BaptismRequest> emptyPage = page();
+    	
         stubSearch("");
         DashboardController controller = loadDashboard();
         clearInvocations(baptismService);
-        when(baptismService.getBaptismRequest("García", null, null)).thenReturn(page());
+        when(baptismService.getBaptismRequest("García", null, null)).thenReturn(emptyPage);
 
         onFxThread(() -> {
             ((TextField) field(controller, "txtBuscar")).setText("García");
@@ -65,9 +69,12 @@ class DashboardControllerTest extends FxTestSupport {
     void replacesTableContentsWithSearchResults() {
         BaptismRequest oldResult = request("Anterior");
         BaptismRequest searchResult = request("Coincidencia");
+
+        Page<BaptismRequest> page = page(searchResult);
+        
         stubSearch("", oldResult);
         DashboardController controller = loadDashboard();
-        when(baptismService.getBaptismRequest("coin", null, null)).thenReturn(page(searchResult));
+        when(baptismService.getBaptismRequest("coin", null, null)).thenReturn(page);
 
         onFxThread(() -> {
             assertEquals(List.of(oldResult), table(controller).getItems());
@@ -182,9 +189,12 @@ class DashboardControllerTest extends FxTestSupport {
     }
 
     private static void stubSearch(String criteria, BaptismRequest... requests) {
-        when(baptismService.getBaptismRequest(criteria, null, null)).thenReturn(page(requests));
-        when(baptismService.getBaptismRequest(anyString(), isNull(), isNull())).thenReturn(page());
-        when(baptismService.getBaptismRequest(criteria, null, null)).thenReturn(page(requests));
+        Page<BaptismRequest> matchingPage = page(requests);
+        Page<BaptismRequest> emptyPage = page();
+    	
+//        when(baptismService.getBaptismRequest(criteria, null, null)).thenReturn(page(requests));
+        when(baptismService.getBaptismRequest(anyString(), isNull(), isNull())).thenReturn(emptyPage);
+        when(baptismService.getBaptismRequest(criteria, null, null)).thenReturn(matchingPage);
     }
 
     @SuppressWarnings({ "unchecked", "rawtypes" })
