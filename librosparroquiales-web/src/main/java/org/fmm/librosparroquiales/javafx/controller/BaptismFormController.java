@@ -244,7 +244,7 @@ public class BaptismFormController extends AbstractFxController {
  // Método a llamar cuando el cálculo automático de edad se dispare
     private void actualizarBadgeEdad() {
     	
-        if (isAdult(dpCanFechaNac.getValue())) {
+        if (Person.isAdultToday(dpCanFechaNac.getValue())) {
             lblBadgeEdad.setText("Mayor de edad");
             // Verde suave indicando mayoría de edad
             lblBadgeEdad.setStyle("-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-background-radius: 15; -fx-padding: 4 12 4 12; -fx-font-size: 12px; -fx-font-weight: bold;");
@@ -266,10 +266,12 @@ public class BaptismFormController extends AbstractFxController {
             this.esMayorEdad = false;
         }
     }
+    /*
     private boolean isAdult(LocalDate birthDate) {
     	return birthDate != null
     			&& !birthDate.plusYears(18).isAfter(LocalDate.now());
     }
+    */
     @FXML
     void irAlPasoAnterior(ActionEvent event) {
         if (pasoActual > 1) {
@@ -405,6 +407,10 @@ public class BaptismFormController extends AbstractFxController {
 				this.celebrantPersonSearcherFragmentController.setPersonState(celebrant);
 			else
 				this.celebrantPersonSearcherFragmentController.setNoPersonState();
+			
+			txtRegLibro.setText(baptismRequest.getBook()!=null?baptismRequest.getBook().toString():"");
+			txtRegFolio.setText(baptismRequest.getSheet()!=null?baptismRequest.getSheet().toString():"");
+			txtRegNumero.setText(baptismRequest.getNumber()!=null?baptismRequest.getNumber().toString():"");
 		} // can != null
 		
 	}
@@ -473,9 +479,15 @@ public class BaptismFormController extends AbstractFxController {
 	    if (mother != null)
 	    	mother.setAddress(motherAddress);
 	    
+	    /* ---- Step 04 ---- */
+	    mapeaStep04();
 	}
 
-    
+    private void mapeaStep04() {
+    	baptismRequest.setBook(Integer.parseInt(txtRegLibro.getText()));
+    	baptismRequest.setSheet(Integer.parseInt(txtRegFolio.getText()));
+    	baptismRequest.setNumber(Integer.parseInt(txtRegNumero.getText()));
+    }
     private boolean validarPaso(int paso) {
         // Validaciones básicas para evitar nulos molestos
         if (paso == 1) {
@@ -497,6 +509,8 @@ public class BaptismFormController extends AbstractFxController {
         		&& !txtCanApellido1.getText().trim().isEmpty() 
         		&& (dpCanFechaNac.getValue() != null);
     }
+    
+    
     private void actualizarVisibilidadPasos() {
         // Control de los paneles centrales (Se activan/desactivan tanto la visibilidad como el cálculo de espacio en el layout)
         panelPaso1.setVisible(pasoActual == 1); panelPaso1.setManaged(pasoActual == 1);

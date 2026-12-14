@@ -10,4 +10,5 @@ public interface BaptismRequestService {
     public Page<BaptismRequest> getBaptismRequest(String criterio, LocalDate from, LocalDate to);
     public BaptismRequest baptismRequestCreate(BaptismRequest baptismRequest);
     public byte[] exportToPdf(String reportPath, Map<String, Object> params, BaptismRequest baptism) throws Exception;
+    public byte[] exportToPdf(Map<String, Object> params, BaptismRequest baptism) throws Exception;
 }

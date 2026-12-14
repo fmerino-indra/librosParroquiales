@@ -17,7 +17,6 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -66,7 +65,7 @@ public class DashboardController extends AbstractFxController{
         colFecha.setCellValueFactory(new PropertyValueFactory<>("appointment"));
         colBautizado.setCellValueFactory(new PropertyValueFactory<>("baptizingFullName"));
         colPadres.setCellValueFactory(new PropertyValueFactory<>("parentNames"));
-//        colRegistro.setCellValueFactory(new PropertyValueFactory<>("registro"));
+        colRegistro.setCellValueFactory(new PropertyValueFactory<>("record"));
         //colEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
 
         // 2. Cargar datos simulados (Esto se sustituirá por: baptismService.findLatestRequests())
@@ -190,17 +189,38 @@ public class DashboardController extends AbstractFxController{
         thread.setDaemon(true);
         thread.start();
     }
-
+/*
     private void mostrarAlerta(String titulo, String cabecera, String contenido) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle(titulo);
         alert.setHeaderText(cabecera);
         alert.setContentText(contenido);
         alert.showAndWait();
-    }    
+    }
+*/
+
     @FXML
     void baptismCertificate(ActionEvent event) {
-    	
+        BaptismRequest seleccionando = tablaBautismos.getSelectionModel().getSelectedItem();
+        if (seleccionando == null) return;
+
+        try {
+            // 1. Cargamos el FXML del formulario de forma manual
+            java.net.URL url = getClass().getResource("/fxml/certificate-form.fxml");
+            FXMLLoader loader = new FXMLLoader(url);
+            Parent view = loader.load();
+
+            // 2. Extraemos su controlador para pasarle los datos de la fila seleccionada
+            BaptismCertificateController certificateController = loader.getController();
+            certificateController.cargarDatosParaModificar(seleccionando);
+
+            // 3. ¡Invocación mágica! Le pasamos la vista al contenedor principal de la aplicación
+            MainLayoutController.getInstance().setContenidoCentral(view);
+
+        } catch (Exception e) {
+            System.err.println("Error al cambiar a la pantalla de modificación");
+            e.printStackTrace();
+        }
     }
     private void selectedState() {
     	setSelectedState(true);
