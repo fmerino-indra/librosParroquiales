@@ -11,6 +11,7 @@ import org.fmm.librosparroquiales.javafx.controller.AbstractFxModalController;
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.SplitPane;
@@ -129,8 +130,11 @@ public class PersonSelectorController extends AbstractFxModalController {
 
     void cerrarModal() {
         // Cerramos la ventana actual (modal)
-        Stage stage = (Stage) txtFiltro.getScene().getWindow();
-        stage.close();
+        Scene scene = txtFiltro.getScene();
+        this.cerrarModal(scene);
+    	
+//        Stage stage = (Stage) txtFiltro.getScene().getWindow();
+//        stage.close();
     }
 
     public Person getPersonaSeleccionada() {
@@ -149,8 +153,16 @@ public class PersonSelectorController extends AbstractFxModalController {
         this.lblTituloBuscador.setText(titulo);
         this.genderCriteria = gender;
         this.txtFiltro.setText(criteria);
-        // Opcional: lanzar aquí una búsqueda inicial en blanco filtrada por este género
+        // Opcional: lanzar aquí una búsqueda inicial en blanco filtrada por este sexo
         busqueda(criteria, gender);
+    }
+    
+    public GenderEnum getConfiguracionSexo() {
+    	return this.genderCriteria;
+    }
+    
+    public String getConfiguracionFiltro() {
+    	return txtFiltro.getText();
     }
     
     @FXML

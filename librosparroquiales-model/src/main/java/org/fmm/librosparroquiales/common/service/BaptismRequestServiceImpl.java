@@ -206,4 +206,10 @@ public class BaptismRequestServiceImpl implements BaptismRequestService {
                 new JRBeanCollectionDataSource(baptismList));
         return JasperExportManager.exportReportToPdf(jasperPrint);
     }
+
+	@Override
+	public byte[] exportToPdf(Map<String, Object> params, BaptismRequest baptism) throws Exception {
+		// TODO Auto-generated method stub
+		return exportToPdf("/reports/PartidaBautismo-11-v2.1.jrxml", params, baptism);
+	}
 }

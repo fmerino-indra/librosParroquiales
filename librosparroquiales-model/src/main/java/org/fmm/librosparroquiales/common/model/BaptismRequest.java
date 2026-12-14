@@ -2,12 +2,12 @@ package org.fmm.librosparroquiales.common.model;
 
 import java.io.Serializable;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
 
 import org.fmm.librosparroquiales.common.model.baptism.Father;
 import org.fmm.librosparroquiales.common.model.baptism.GrandFather;
 import org.fmm.librosparroquiales.common.model.baptism.GrandMother;
 import org.fmm.librosparroquiales.common.model.baptism.Mother;
+import org.fmm.librosparroquiales.common.util.enums.GenderEnum;
 import org.hibernate.annotations.ColumnDefault;
 
 import jakarta.persistence.Column;
@@ -200,6 +200,13 @@ public class BaptismRequest implements Serializable {
 				this.getCandidate().getPersonData().getName());
 	}
 	
+	public String getRecord() {
+		return String.format("%02d|%02d|%02d", 
+				this.book, 
+				this.sheet, 
+				this.number);
+	}
+	
 	public String getParentNames() {
 		return String.format("%s - %s", this.father != null ? this.father.getPersonData().getName():"N/A", this.mother != null ? this.mother.getPersonData().getName() : "N/A");
 	}
@@ -250,5 +257,19 @@ public class BaptismRequest implements Serializable {
 
 	public void setNumber(Integer number) {
 		this.number = number;
+	}
+	
+	public boolean validateRequest() {
+		return validateCandidate() && true;
+	}
+	
+	private boolean validateCandidate() {
+		return this.candidate != null 
+				&& this.candidate.getBirthday() != null
+				&& this.candidate.getPersonData() != null
+				&& this.candidate.getPersonData().getName() != null
+				&& this.candidate.getPersonData().getSurname1() != null
+				&& (this.candidate.getPersonData().getGender() == GenderEnum.M 
+				|| this.candidate.getPersonData().getGender() == GenderEnum.F);
 	}
 }

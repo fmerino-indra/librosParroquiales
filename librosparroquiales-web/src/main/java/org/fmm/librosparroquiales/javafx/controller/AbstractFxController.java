@@ -5,6 +5,8 @@ import org.fmm.librosparroquiales.common.service.PersonService;
 import org.fmm.librosparroquiales.common.service.RelativeService;
 import org.springframework.context.ConfigurableApplicationContext;
 
+import javafx.scene.control.Alert;
+
 public class AbstractFxController {
 	
 	protected static ConfigurableApplicationContext springContext;
@@ -33,4 +35,29 @@ public class AbstractFxController {
 	public static void setSpringContext(ConfigurableApplicationContext springContextLocal) {
 		springContext = springContextLocal;
 	}
+	
+    protected void mostrarAlerta(String titulo, String mensaje) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle(titulo);
+        alert.setHeaderText(null);
+        alert.setContentText(mensaje);
+        alert.showAndWait();
+    }
+    protected void mostrarAlerta(String titulo, String cabecera, String contenido) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(titulo);
+        alert.setHeaderText(cabecera);
+        alert.setContentText(contenido);
+        alert.showAndWait();
+    }    
+
+    protected void mostrarInformativa(String titulo, String mensaje) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(titulo);
+        alert.setHeaderText(null);
+        alert.setContentText(mensaje);
+        alert.showAndWait();
+    }
+
+	
 }

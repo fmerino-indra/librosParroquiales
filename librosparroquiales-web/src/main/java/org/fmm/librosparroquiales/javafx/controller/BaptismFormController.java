@@ -244,7 +244,7 @@ public class BaptismFormController extends AbstractFxController {
  // Método a llamar cuando el cálculo automático de edad se dispare
     private void actualizarBadgeEdad() {
     	
-        if (isAdult(dpCanFechaNac.getValue())) {
+        if (Person.isAdultToday(dpCanFechaNac.getValue())) {
             lblBadgeEdad.setText("Mayor de edad");
             // Verde suave indicando mayoría de edad
             lblBadgeEdad.setStyle("-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-background-radius: 15; -fx-padding: 4 12 4 12; -fx-font-size: 12px; -fx-font-weight: bold;");
@@ -266,10 +266,12 @@ public class BaptismFormController extends AbstractFxController {
             this.esMayorEdad = false;
         }
     }
+    /*
     private boolean isAdult(LocalDate birthDate) {
     	return birthDate != null
     			&& !birthDate.plusYears(18).isAfter(LocalDate.now());
     }
+    */
     @FXML
     void irAlPasoAnterior(ActionEvent event) {
         if (pasoActual > 1) {
@@ -405,6 +407,10 @@ public class BaptismFormController extends AbstractFxController {
 				this.celebrantPersonSearcherFragmentController.setPersonState(celebrant);
 			else
 				this.celebrantPersonSearcherFragmentController.setNoPersonState();
+			
+			txtRegLibro.setText(baptismRequest.getBook()!=null?baptismRequest.getBook().toString():"");
+			txtRegFolio.setText(baptismRequest.getSheet()!=null?baptismRequest.getSheet().toString():"");
+			txtRegNumero.setText(baptismRequest.getNumber()!=null?baptismRequest.getNumber().toString():"");
 		} // can != null
 		
 	}
@@ -442,15 +448,22 @@ public class BaptismFormController extends AbstractFxController {
 	    var person = this.baptismRequest.getCandidate().getPersonData();
 	    
 	    // Sincronizamos el estado de la interfaz hacia el modelo de datos
-	    person.setName(txtCanNombre.getText().trim());
-	    person.setSurname1(txtCanApellido1.getText().trim());
-	    person.setSurname2(txtCanApellido2.getText().trim());
-	    person.setBirthday(dpCanFechaNac.getValue());
+	    if (!"".equals(txtCanNombre.getText()))
+	    	person.setName(txtCanNombre.getText().trim());
+	    if (!"".equals(txtCanApellido1.getText()))
+	    	person.setSurname1(txtCanApellido1.getText().trim());
+	    if (!"".equals(txtCanApellido2.getText()))
+	    	person.setSurname2(txtCanApellido2.getText().trim());
+	    if (dpCanFechaNac.getValue() != null)
+	    	person.setBirthday(dpCanFechaNac.getValue());
+
 	    person.setGender(genderFragmentController.getGender());
 	    person.setMarried(false);
 	    
 	    baptismalCandidate.setActive(true);
-	    baptismalCandidate.setBirthLocation(txtCanLugarNac.getText().trim());
+	    
+	    if (txtCanLugarNac.getText() != null && !"".equals(txtCanLugarNac.getText()))
+	    	baptismalCandidate.setBirthLocation(txtCanLugarNac.getText().trim());
 
 	    if (dpFechaCeleb.getValue() != null)
 	    	this.baptismRequest.setAppointment(dpFechaCeleb.getValue());
@@ -466,9 +479,15 @@ public class BaptismFormController extends AbstractFxController {
 	    if (mother != null)
 	    	mother.setAddress(motherAddress);
 	    
+	    /* ---- Step 04 ---- */
+	    mapeaStep04();
 	}
 
-    
+    private void mapeaStep04() {
+    	baptismRequest.setBook(Integer.parseInt(txtRegLibro.getText()));
+    	baptismRequest.setSheet(Integer.parseInt(txtRegFolio.getText()));
+    	baptismRequest.setNumber(Integer.parseInt(txtRegNumero.getText()));
+    }
     private boolean validarPaso(int paso) {
         // Validaciones básicas para evitar nulos molestos
         if (paso == 1) {
@@ -490,6 +509,8 @@ public class BaptismFormController extends AbstractFxController {
         		&& !txtCanApellido1.getText().trim().isEmpty() 
         		&& (dpCanFechaNac.getValue() != null);
     }
+    
+    
     private void actualizarVisibilidadPasos() {
         // Control de los paneles centrales (Se activan/desactivan tanto la visibilidad como el cálculo de espacio en el layout)
         panelPaso1.setVisible(pasoActual == 1); panelPaso1.setManaged(pasoActual == 1);
@@ -526,7 +547,7 @@ public class BaptismFormController extends AbstractFxController {
         // Aquí podrías resetear el formulario o mandar al usuario de vuelta al buscador general
     }
 
-    private void mostrarAlerta(String titulo, String mensaje) {
+    protected void mostrarAlerta(String titulo, String mensaje) {
         Alert alert = new Alert(Alert.AlertType.WARNING);
         alert.setTitle(titulo);
         alert.setHeaderText(null);
@@ -534,7 +555,7 @@ public class BaptismFormController extends AbstractFxController {
         alert.showAndWait();
     }
 
-    private void mostrarInformativa(String titulo, String mensaje) {
+    protected void mostrarInformativa(String titulo, String mensaje) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle(titulo);
         alert.setHeaderText(null);

@@ -1,0 +1,39 @@
+/* Se activa automáticamente en cualquier TextField con setEditable(false) */
+.text-field:readonly,
+.text-area:readonly {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 2 0 2 0;
+    -fx-text-fill: #222222;
+    
+    -fx-background-color: transparent;
+    -fx-control-inner-background: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 2 0 2 0;
+    -fx-text-fill: #222222;
+    
+}
+
+.text-field:readonly:focused,
+.text-area:readonly:focused {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    
+    -fx-background-color: transparent;
+    -fx-control-inner-background: transparent;
+    -fx-border-color: transparent;
+    
+}
+
+.text-area:readonly .content {
+    -fx-background-color: transparent;
+}
+/*
+.text-field {
+    -fx-background-color: yellow;
+}
+* /
+*/

@@ -2,6 +2,7 @@ package org.fmm.librosparroquiales.common.model;
 
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.time.Period;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -179,6 +180,36 @@ public class Person extends AbstractPerson implements Serializable {
 	public String getFullName() {
 		return String.format("%s %s %s", getName(), getSurname1(), getSurname2());
 	}
-	
+/*	
+	public Integer calcEdad() {
+		LocalDate hoy = LocalDate.now();
+		if (this.birthday.isAfter(hoy))
+			throw new IllegalArgumentException("La fecha de nacimiento no puede ser posterior a hoy");
+		return Period.between(birthday, hoy).getYears();
+	}
+*/
+	public Integer calcEdad() {
+		return calcEdad(this.birthday, LocalDate.now());
+	}
+	public static Integer calcEdad(LocalDate birthday, LocalDate referencia) {
+		if (birthday.isAfter(referencia))
+			throw new IllegalArgumentException("La fecha de nacimiento no puede ser posterior a la fecha de referencia");
+		return Period.between(birthday, referencia).getYears();
+	}
+/*	
+    public static boolean isAdultToday(LocalDate birthDate) {
+    	return birthDate != null
+    			&& !birthDate.plusYears(18).isAfter(LocalDate.now());
+    }
+*/
+    public static boolean isAdultToday(LocalDate birthday) {
+    	return isAdult(birthday, LocalDate.now());
+    }
+
+    public static boolean isAdult(LocalDate birthday, LocalDate reference) {
+    	return birthday != null
+    			&& reference!=null 
+    			&& !birthday.plusYears(18).isAfter(reference);
+    }
 
 }

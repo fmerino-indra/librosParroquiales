@@ -6,12 +6,13 @@ import org.fmm.librosparroquiales.common.model.baptism.GrandFather;
 import org.fmm.librosparroquiales.common.model.baptism.GrandMother;
 import org.fmm.librosparroquiales.common.model.baptism.Mother;
 import org.fmm.librosparroquiales.common.util.enums.BaptismRelativeEnum;
-import org.fmm.librosparroquiales.common.util.enums.GenderEnum;
 
 public class RelativeFactory {
 
 	public static Relative newRelative (BaptismRelativeEnum role) {
 		Relative retorno = null;
+		if (role == null)
+			throw new IllegalArgumentException("Unexpected value: null");
 		retorno = switch (role) {
 			case BaptismRelativeEnum.FATHER -> new Father();
 			case BaptismRelativeEnum.MOTHER -> new Mother();
@@ -23,6 +24,8 @@ public class RelativeFactory {
 	}
 	
 	public static String getFormTitle(BaptismRelativeEnum role) {
+		if (role == null)
+			throw new IllegalArgumentException("Unexpected value: null");
 		return switch (role) {
 			case BaptismRelativeEnum.FATHER -> "Datos adicionales del Padre";
 			case BaptismRelativeEnum.MOTHER -> "Datos adicionales de la Madre";

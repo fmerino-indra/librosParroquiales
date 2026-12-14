@@ -32,8 +32,6 @@ import javafx.scene.layout.VBox;
 	    		if ("panelTitle".equals(change.getKey())) {
 	    			lblPanelTitle.setText(""+change.getValueAdded());
 	    		}
-	    			    		
-	    	    System.out.println(change.getKey());
 	    	});
 	    	root.getParent();
 	    }

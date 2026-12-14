@@ -7,8 +7,10 @@ import javafx.stage.Stage;
 public class AbstractFxModalController extends AbstractFxController {
 
     protected void cerrarModal(Scene scene) {
-        Stage stage = (Stage) scene.getWindow();
-        stage.close();
+    	if (scene != null) {
+	        Stage stage = (Stage) scene.getWindow();
+	        stage.close();
+    	}
     }
 
     

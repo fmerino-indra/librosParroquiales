@@ -6,7 +6,7 @@ spring:
 logging:
   level:
     root: WARN
-    org.hibernate.SQL: DEBUG
+    org.hibernate.SQL: INFO
 #    org.hibernate.type: TRACE  # Muestra los valores de los parámetros
 #    org.hibernate.type.descriptor.sql: TRACE  # Muestra los valores de los parámetros
 #    org.hibernate.type.descriptor.sql.BasicBinder: TRACE  # Muestra los valores de los parámetros
