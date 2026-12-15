@@ -1,6 +1,5 @@
 package org.fmm.librosparroquiales.javafx.controller;
 
-import java.time.LocalDate;
 import java.util.Optional;
 
 import org.fmm.librosparroquiales.common.model.Address;
@@ -16,6 +15,7 @@ import org.fmm.librosparroquiales.common.service.BaptismRequestService;
 import org.fmm.librosparroquiales.common.service.PersonService;
 import org.fmm.librosparroquiales.common.util.enums.BaptismRelativeEnum;
 import org.fmm.librosparroquiales.common.util.enums.GenderEnum;
+import org.fmm.librosparroquiales.javafx.SpringFxmlLoader;
 import org.fmm.librosparroquiales.javafx.controller.address.AddressChangeListener;
 import org.fmm.librosparroquiales.javafx.controller.address.AddressSelectedEvent;
 import org.fmm.librosparroquiales.javafx.controller.address.AddressShortFragmentController;
@@ -23,6 +23,9 @@ import org.fmm.librosparroquiales.javafx.controller.gender.GenderFragmentControl
 import org.fmm.librosparroquiales.javafx.controller.person.PersonChangeListener;
 import org.fmm.librosparroquiales.javafx.controller.person.PersonSearcherFragmentController;
 import org.fmm.librosparroquiales.javafx.controller.person.PersonSelectedEvent;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.stereotype.Component;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -36,8 +39,9 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
+@Component
 public class BaptismFormController extends AbstractFxController {
-    // --- ELEMENTOS DE NAVEGACIÓN ---
+	// --- ELEMENTOS DE NAVEGACIÓN ---
     @FXML private Label lblPaso1, lblPaso2, lblPaso3, lblPaso4;
     @FXML private VBox panelPaso1, panelPaso2, panelPaso3, panelPaso4;
     @FXML private Button btnAnterior, btnSiguiente;
@@ -103,7 +107,10 @@ public class BaptismFormController extends AbstractFxController {
     private int pasoActual = 1;
     
     // --- SERVICIOS ---
+    
+    @Autowired
     private BaptismRequestService baptismRequestService;
+    @Autowired
     private PersonService personService;
 //    private RelativeService relativeService;
     
@@ -133,11 +140,16 @@ public class BaptismFormController extends AbstractFxController {
     private boolean esMayorEdad = true;
     private boolean esDireccionCommun = true;
     
+    public BaptismFormController(ApplicationContext springContext, SpringFxmlLoader fxmlLoader) {
+		super(springContext, fxmlLoader);
+		// TODO Auto-generated constructor stub
+	}
+
     @FXML
     public void initialize() {
         // Recuperamos los servicios necesariosl
-    	baptismRequestService = this.getBaptismRequestServiceBean();
-    	personService = this.getPersonServiceBean();
+//    	baptismRequestService = this.getBaptismRequestServiceBean();
+//    	personService = this.getPersonServiceBean();
   //  	relativeService = this.getRelativeServiceBean();
     	
         actualizarVisibilidadPasos();

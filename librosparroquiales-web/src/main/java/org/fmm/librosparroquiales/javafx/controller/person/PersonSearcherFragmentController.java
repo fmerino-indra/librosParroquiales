@@ -5,8 +5,11 @@ import java.util.List;
 
 import org.fmm.librosparroquiales.common.model.Person;
 import org.fmm.librosparroquiales.common.util.enums.GenderEnum;
+import org.fmm.librosparroquiales.javafx.SpringFxmlLoader;
 import org.fmm.librosparroquiales.javafx.controller.AbstractFxController;
 import org.fmm.librosparroquiales.javafx.controller.ModalHelper;
+import org.springframework.context.ApplicationContext;
+import org.springframework.stereotype.Component;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -14,6 +17,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 
+@Component
 public class PersonSearcherFragmentController extends AbstractFxController implements PersonEventPublisher {
 	// --- MODELS --- 
 	private Person selectedPerson;
@@ -34,6 +38,10 @@ public class PersonSearcherFragmentController extends AbstractFxController imple
     private String identifier = null;
     private GenderEnum genderCriteria = null;
     
+	public PersonSearcherFragmentController(ApplicationContext springContext, SpringFxmlLoader fxmlLoader) {
+		super(springContext, fxmlLoader);
+		// TODO Auto-generated constructor stub
+	}
     @FXML
     void searchPersonModal(ActionEvent event) {
         Person seleccionada = openPersonModalSelector(txtPersonFullName.getText().trim(), this.genderCriteria);

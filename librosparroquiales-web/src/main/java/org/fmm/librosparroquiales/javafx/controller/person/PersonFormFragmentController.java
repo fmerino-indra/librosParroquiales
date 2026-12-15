@@ -1,8 +1,10 @@
 package org.fmm.librosparroquiales.javafx.controller.person;
 
 import org.fmm.librosparroquiales.common.model.Person;
+import org.fmm.librosparroquiales.javafx.SpringFxmlLoader;
 import org.fmm.librosparroquiales.javafx.controller.AbstractFxController;
 import org.fmm.librosparroquiales.javafx.controller.gender.GenderFragmentController;
+import org.springframework.context.ApplicationContext;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -11,7 +13,7 @@ import javafx.scene.control.TextField;
 
 public class PersonFormFragmentController extends AbstractFxController {
 
-    @FXML private TextField txtName;
+	@FXML private TextField txtName;
     @FXML private TextField txtSurname1;
     @FXML private TextField txtSurname2;
     @FXML private DatePicker dpBirthdate;
@@ -21,6 +23,11 @@ public class PersonFormFragmentController extends AbstractFxController {
     @FXML
     private GenderFragmentController genderFragmentController= null;
     
+    public PersonFormFragmentController(ApplicationContext springContext, SpringFxmlLoader fxmlLoader) {
+		super(springContext, fxmlLoader);
+		// TODO Auto-generated constructor stub
+	}
+
     @FXML
     public void initialize() {
     	//TODO Convertir a propiedades en FXML

@@ -1,6 +1,7 @@
 package org.fmm.librosparroquiales.javafx.controller.gender;
 
 import org.fmm.librosparroquiales.common.util.enums.GenderEnum;
+import org.springframework.stereotype.Component;
 
 import javafx.collections.MapChangeListener;
 import javafx.collections.ObservableMap;
@@ -11,6 +12,7 @@ import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.VBox;
 
+@Component
 public class GenderFragmentController {
 
     @FXML private ToggleGroup sexoGroup;

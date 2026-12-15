@@ -2,6 +2,11 @@ package org.fmm.librosparroquiales.javafx.controller;
 
 import java.io.IOException;
 
+import org.fmm.librosparroquiales.javafx.SpringFxmlLoader;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.stereotype.Component;
+
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -9,11 +14,13 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.layout.StackPane;
+import javafx.stage.Stage;
 
+@Component
 public class MainLayoutController {
 
 	// 1. Variable estática que guardará la única instancia viva del contenedor principal
-    private static MainLayoutController instance;
+    //private static MainLayoutController instance;
     
     @FXML
     private StackPane contentArea; // El contenedor central de tu FXML
@@ -28,7 +35,15 @@ public class MainLayoutController {
     private Button btnCertificados;
 
     // Inyectamos el contexto de Spring para pasárselo al FXMLLoader
-//    private final ConfigurableApplicationContext springContext;
+    @Autowired
+    private ConfigurableApplicationContext springContext;
+
+    @Autowired
+    private Stage primaryStage; // Inyectado gracias al registerSingleton("primaryStage", ...)
+
+    @Autowired
+    private SpringFxmlLoader fxmlLoader;
+    
 
 //    public MainLayoutController(ConfigurableApplicationContext springContext) {
 //        this.springContext = springContext;
@@ -38,21 +53,23 @@ public class MainLayoutController {
      * 2. Método estático público para que cualquier controlador de la app 
      * pueda acceder al MainLayoutController sin hacer 'new'.
      */
+/*
     public static MainLayoutController getInstance() {
         return instance;
     }    
-    
-    public MainLayoutController() {
+*/    
+//    public MainLayoutController() {
 //        this.springContext = springContext;
-    }
+//    }
 
     @FXML
     public void initialize() {
     	// 3. En cuanto JavaFX crea este controlador, guardamos su referencia
-        instance = this;    	
+//        instance = this;    	
     	
         // Al arrancar, mostramos por defecto el tablero de búsqueda
-        cargarPantalla("/fxml/dashboard.fxml");
+        //cargarPantalla("/fxml/dashboard.fxml");
+    	mostrarDashboard(null);
     }
 
     /**
@@ -91,6 +108,16 @@ public class MainLayoutController {
     }
 
     private void cargarPantalla(String fxmlPath) {
+        try {
+            Parent view = fxmlLoader.load(fxmlPath);
+            setContenidoCentral(view);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    
+    private void cargarPantallaOld(String fxmlPath) {
         // 1. Verificamos primero si el recurso existe de verdad
         java.net.URL url = getClass().getResource(fxmlPath);
         
@@ -102,6 +129,9 @@ public class MainLayoutController {
 
         try {
             FXMLLoader loader = new FXMLLoader(url);
+            // Spring crea el controlador e inyecta los @Autowired
+            loader.setControllerFactory(springContext::getBean);
+            
             Parent view = loader.load();
             setContenidoCentral(view);
         } catch (IOException e) {

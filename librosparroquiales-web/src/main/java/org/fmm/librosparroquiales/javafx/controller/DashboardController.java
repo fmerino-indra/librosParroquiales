@@ -8,7 +8,11 @@ import java.util.Map;
 
 import org.fmm.librosparroquiales.common.model.BaptismRequest;
 import org.fmm.librosparroquiales.common.service.BaptismRequestService;
+import org.fmm.librosparroquiales.javafx.SpringFxmlLoader;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.data.domain.Page;
+import org.springframework.stereotype.Component;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -26,8 +30,18 @@ import javafx.scene.control.cell.PropertyValueFactory;
 // Importa aquí tu entidad real cuando corresponda:
 // import org.fmm.communitymgmt.model.BaptismRequest;
 
+@Component
 public class DashboardController extends AbstractFxController{
+	
+	public DashboardController(ApplicationContext springContext, SpringFxmlLoader fxmlLoader) {
+		super(springContext, fxmlLoader);
+	}
 
+	@Autowired
+	private ApplicationContext context;
+	@Autowired 
+	private MainLayoutController mainLayoutController;
+	
     @FXML
     private TextField txtBuscar;
 
@@ -58,6 +72,7 @@ public class DashboardController extends AbstractFxController{
 
     private final ObservableList<BaptismRequest> listaDatos = FXCollections.observableArrayList();
 
+    @Autowired
     private BaptismRequestService baptismRequestService = null;
     @FXML
     public void initialize() {
@@ -69,7 +84,7 @@ public class DashboardController extends AbstractFxController{
         //colEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
 
         // 2. Cargar datos simulados (Esto se sustituirá por: baptismService.findLatestRequests())
-        baptismRequestService = (BaptismRequestService)AbstractFxController.springContext.getBean("BaptismRequestService");
+//        baptismRequestService = (BaptismRequestService)AbstractFxController.springContext.getBean("BaptismRequestService");
         System.out.println("Servicio del modelo recuperado con éxito: " + (baptismRequestService != null));
 
         
@@ -110,6 +125,24 @@ public class DashboardController extends AbstractFxController{
     void irAModificar(ActionEvent event) {
         BaptismRequest seleccionando = tablaBautismos.getSelectionModel().getSelectedItem();
         if (seleccionando == null) return;
+        
+        try {
+	        //Parent view = fxmlLoader.load("/fxml/baptism-form.fxml");
+	        FXMLLoader loader = fxmlLoader.getLoader("/fxml/baptism-form.fxml");
+	        Parent view = loader.load();
+	        BaptismFormController controller = loader.getController();
+	        controller.cargarDatosParaModificar(seleccionando);
+	        mainLayoutController.setContenidoCentral(view);
+        } catch (Exception e) {
+            System.err.println("Error al cambiar a la pantalla de modificación");
+            e.printStackTrace();
+        }
+    }
+    
+    @FXML
+    void irAModificarOld(ActionEvent event) {
+        BaptismRequest seleccionando = tablaBautismos.getSelectionModel().getSelectedItem();
+        if (seleccionando == null) return;
 
         try {
             // 1. Cargamos el FXML del formulario de forma manual
@@ -122,7 +155,7 @@ public class DashboardController extends AbstractFxController{
             formularioController.cargarDatosParaModificar(seleccionando);
 
             // 3. ¡Invocación mágica! Le pasamos la vista al contenedor principal de la aplicación
-            MainLayoutController.getInstance().setContenidoCentral(view);
+            //MainLayoutController.getInstance().setContenidoCentral(view);
 
         } catch (Exception e) {
             System.err.println("Error al cambiar a la pantalla de modificación");
@@ -203,6 +236,25 @@ public class DashboardController extends AbstractFxController{
     void baptismCertificate(ActionEvent event) {
         BaptismRequest seleccionando = tablaBautismos.getSelectionModel().getSelectedItem();
         if (seleccionando == null) return;
+        
+        try {
+//	        Parent view = fxmlLoader.load("/fxml/certificate-form.fxml");
+	        FXMLLoader loader = fxmlLoader.getLoader("/fxml/certificate-form.fxml");
+	        Parent view = loader.load();
+	        
+            BaptismCertificateController certificateController = loader.getController();
+            certificateController.cargarDatosParaModificar(seleccionando);
+	        
+	        mainLayoutController.setContenidoCentral(view);
+        } catch (Exception e) {
+            System.err.println("Error al cambiar a la pantalla de modificación");
+            e.printStackTrace();
+        }
+    }
+    @FXML
+    void baptismCertificateOld(ActionEvent event) {
+        BaptismRequest seleccionando = tablaBautismos.getSelectionModel().getSelectedItem();
+        if (seleccionando == null) return;
 
         try {
             // 1. Cargamos el FXML del formulario de forma manual
@@ -215,7 +267,7 @@ public class DashboardController extends AbstractFxController{
             certificateController.cargarDatosParaModificar(seleccionando);
 
             // 3. ¡Invocación mágica! Le pasamos la vista al contenedor principal de la aplicación
-            MainLayoutController.getInstance().setContenidoCentral(view);
+            //MainLayoutController.getInstance().setContenidoCentral(view);
 
         } catch (Exception e) {
             System.err.println("Error al cambiar a la pantalla de modificación");

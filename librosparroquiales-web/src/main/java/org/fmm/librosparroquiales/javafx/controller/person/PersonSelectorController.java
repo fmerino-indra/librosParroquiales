@@ -6,7 +6,11 @@ import java.util.List;
 import org.fmm.librosparroquiales.common.model.Person;
 import org.fmm.librosparroquiales.common.service.PersonService;
 import org.fmm.librosparroquiales.common.util.enums.GenderEnum;
+import org.fmm.librosparroquiales.javafx.SpringFxmlLoader;
 import org.fmm.librosparroquiales.javafx.controller.AbstractFxModalController;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.stereotype.Component;
 
 import javafx.collections.FXCollections;
 import javafx.event.ActionEvent;
@@ -21,8 +25,8 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import javafx.stage.Stage;
 
+@Component
 public class PersonSelectorController extends AbstractFxModalController {
 
 	@FXML private Label lblTituloBuscador;
@@ -50,11 +54,17 @@ public class PersonSelectorController extends AbstractFxModalController {
     @FXML private Button btnSeleccionar;
 
     private Person personaSeleccionada = null;
+    
+    @Autowired
     private PersonService personService = null;
     private GenderEnum genderCriteria = null;
     
     @FXML private PersonFormFragmentController personFormFragmentController;
     
+	public PersonSelectorController(ApplicationContext springContext, SpringFxmlLoader fxmlLoader) {
+		super(springContext, fxmlLoader);
+	}
+
     @FXML
     public void initialize() {
         // Mapeos de columnas estándar del modelo Person
@@ -71,7 +81,7 @@ public class PersonSelectorController extends AbstractFxModalController {
         tablaPersonas.getSelectionModel().selectedItemProperty().addListener((obs, oldStr, newStr) -> {
             btnSeleccionar.setDisable(newStr == null);
         });
-        personService = getPersonServiceBean();
+//        personService = getPersonServiceBean();
 
         // SplitPane
         SplitPane.setResizableWithParent(panelAltaLateral, Boolean.FALSE);

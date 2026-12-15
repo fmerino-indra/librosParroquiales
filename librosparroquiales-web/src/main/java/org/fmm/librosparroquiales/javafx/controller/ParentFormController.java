@@ -3,6 +3,8 @@ package org.fmm.librosparroquiales.javafx.controller;
 import org.fmm.librosparroquiales.common.model.Person;
 import org.fmm.librosparroquiales.common.model.Relative;
 import org.fmm.librosparroquiales.common.util.enums.BaptismRelativeEnum;
+import org.fmm.librosparroquiales.javafx.SpringFxmlLoader;
+import org.springframework.context.ApplicationContext;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -21,6 +23,10 @@ public class ParentFormController extends AbstractFxModalController {
 
     private Relative relative;
     private boolean guardado = false;
+
+	public ParentFormController(ApplicationContext springContext, SpringFxmlLoader fxmlLoader) {
+		super(springContext, fxmlLoader);
+	}
 
     @FXML
     public void initialize() {

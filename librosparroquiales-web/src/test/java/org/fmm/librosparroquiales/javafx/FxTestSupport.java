@@ -48,12 +48,12 @@ public abstract class FxTestSupport {
 				.thenReturn((Page) emptyPage);
 		Mockito.when(springContext.getBean("BaptismRequestService")).thenReturn(baptismService);
 		Mockito.when(springContext.getBean("PersonService")).thenReturn(personService);
-		AbstractFxController.setSpringContext(springContext);
+		//AbstractFxController.setSpringContext(springContext);
 	}
 
 	@AfterAll
 	protected static void stopJavaFx() {
-		AbstractFxController.setSpringContext(null);
+		//AbstractFxController.setSpringContext(null);
 	}
 
 	protected static <T> T onFxThread(Callable<T> action) {

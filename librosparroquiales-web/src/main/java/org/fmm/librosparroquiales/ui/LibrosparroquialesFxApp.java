@@ -4,13 +4,12 @@ import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
 
 import org.fmm.librosparroquiales.common.config.LibrosParroquialesConfig;
-import org.fmm.librosparroquiales.javafx.controller.AbstractFxController;
+import org.fmm.librosparroquiales.javafx.SpringFxmlLoader;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 
 import javafx.application.Application;
 import javafx.application.Platform;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
@@ -99,18 +98,24 @@ public class LibrosparroquialesFxApp extends Application {
 */
     
     
-    private Object handleStartupError(Stage primaryStage, Throwable ex) {
+    private void handleStartupError(Stage primaryStage, Throwable ex) {
 		// TODO Auto-generated method stub
-		return null;
+        ex.printStackTrace();
 	}
 
 	private void startFX(Stage primaryStage) {
 		try {
-			//this.springContext = ctx;
-			AbstractFxController.setSpringContext(this.springContext);
-    		FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/main-layout.fxml"));
-            Parent root;
-			root = loader.load();
+			SpringFxmlLoader fxmlLoader= this.springContext.getBean(SpringFxmlLoader.class);
+			Parent root = fxmlLoader.load("/fxml/main-layout.fxml");
+			
+//			AbstractFxController.setSpringContext(this.springContext);
+//    		FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/main-layout.fxml"));
+            // Spring crea el controlador e inyecta los @Autowired
+//            loader.setControllerFactory(springContext::getBean);
+    		
+    		
+//            Parent root;
+//			root = loader.load();
             primaryStage.setTitle("Libros Parroquiales");
             primaryStage.setScene(new Scene(root));//, 800, 600));
             primaryStage.setMinWidth(800);

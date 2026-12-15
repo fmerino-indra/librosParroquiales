@@ -97,21 +97,6 @@
 		                     
 	                     </children>
 	                  </GridPane>
-	                  <!-- Dirección Mayor de edad -->
-	                  <HBox>
-	                      <VBox  visible="false" managed="false">
-		                     <Label style="-fx-font-weight: bold;" text="Dirección Mayor de edad" textFill="#34495e" />
-		                     <HBox spacing="10.0" alignment="CENTER_LEFT" visible="true" managed="true">
-		                         <fx:include fx:id="addressMayorFragment" source="address/address-short-form-fragment.fxml" >
-	                                 <properties>
-	                                     <panelTitle><String fx:value="Dirección del Domicilio Candidato" /></panelTitle>
-	                                     <modalTitle><String fx:value="Buscar Dirección del Domicilio Candidato" /></modalTitle>
-	                                 </properties>
-		                         </fx:include>
-		                         <!-- Se activará solo en el Caso Mayor (pendiente de desarrollo) -->
-		                     </HBox>
-	                      </VBox>
-	                  </HBox>
 	               </children>
 	            </VBox>
 	         </children>

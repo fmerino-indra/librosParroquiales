@@ -1,12 +1,20 @@
 package org.fmm.librosparroquiales.javafx.controller;
 
+import org.fmm.librosparroquiales.javafx.SpringFxmlLoader;
+import org.springframework.context.ApplicationContext;
+
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 public class AbstractFxModalController extends AbstractFxController {
 
-    protected void cerrarModal(Scene scene) {
+    public AbstractFxModalController(ApplicationContext springContext, SpringFxmlLoader fxmlLoader) {
+		super(springContext, fxmlLoader);
+	}
+
+
+	protected void cerrarModal(Scene scene) {
     	if (scene != null) {
 	        Stage stage = (Stage) scene.getWindow();
 	        stage.close();

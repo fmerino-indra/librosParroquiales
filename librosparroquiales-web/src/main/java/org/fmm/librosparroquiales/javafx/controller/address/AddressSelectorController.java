@@ -1,7 +1,9 @@
 package org.fmm.librosparroquiales.javafx.controller.address;
 
 import org.fmm.librosparroquiales.common.model.Address;
+import org.fmm.librosparroquiales.javafx.SpringFxmlLoader;
 import org.fmm.librosparroquiales.javafx.controller.AbstractFxModalController;
+import org.springframework.context.ApplicationContext;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -18,7 +20,7 @@ import javafx.stage.Stage;
 
 public class AddressSelectorController extends AbstractFxModalController {
 
-    @FXML private TextField txtFiltroDireccion;
+	@FXML private TextField txtFiltroDireccion;
     
     @FXML private HBox contendorPaneles;
 //    @FXML private VBox panelTabla;
@@ -46,6 +48,10 @@ public class AddressSelectorController extends AbstractFxModalController {
     
     private Address direccionSeleccionada;
     private ObservableList<Address> masterData = FXCollections.observableArrayList();
+
+    public AddressSelectorController(ApplicationContext springContext, SpringFxmlLoader fxmlLoader) {
+		super(springContext, fxmlLoader);
+	}
 
     @FXML
     public void initialize() {

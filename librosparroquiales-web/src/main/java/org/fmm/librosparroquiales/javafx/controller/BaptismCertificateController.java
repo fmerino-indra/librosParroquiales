@@ -9,14 +9,17 @@ import java.util.Map;
 import org.fmm.librosparroquiales.common.model.Address;
 import org.fmm.librosparroquiales.common.model.BaptismRequest;
 import org.fmm.librosparroquiales.common.model.BaptismalCandidate;
-import org.fmm.librosparroquiales.common.model.Parish;
 import org.fmm.librosparroquiales.common.model.Person;
 import org.fmm.librosparroquiales.common.model.baptism.Father;
 import org.fmm.librosparroquiales.common.model.baptism.GrandFather;
 import org.fmm.librosparroquiales.common.model.baptism.GrandMother;
 import org.fmm.librosparroquiales.common.model.baptism.Mother;
 import org.fmm.librosparroquiales.common.service.BaptismRequestService;
+import org.fmm.librosparroquiales.javafx.SpringFxmlLoader;
 import org.fmm.librosparroquiales.javafx.controller.gender.GenderFragmentController;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
+import org.springframework.stereotype.Component;
 
 import javafx.collections.ObservableMap;
 import javafx.concurrent.Task;
@@ -29,8 +32,10 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 
+@Component
 public class BaptismCertificateController extends AbstractFxController {
-    @FXML private Label lblBadgeEdad;
+
+	@FXML private Label lblBadgeEdad;
     @FXML private VBox generarCertificado;
     @FXML private Button btnCancelar, btnGenerar;
     
@@ -71,8 +76,14 @@ public class BaptismCertificateController extends AbstractFxController {
     private boolean esMayorEdad = true;
     private boolean esDireccionCommun = true;
     
+    @Autowired
 	private BaptismRequestService baptismRequestService;
 	
+	public BaptismCertificateController(ApplicationContext springContext, SpringFxmlLoader fxmlLoader) {
+		super(springContext, fxmlLoader);
+		// TODO Auto-generated constructor stub
+	}
+
     @FXML
     void cancelar(ActionEvent event) {
     	
@@ -80,12 +91,12 @@ public class BaptismCertificateController extends AbstractFxController {
 
     @FXML
     void generar(ActionEvent event) {
-    	
+    	generateCertificate();
     }
 
     @FXML
     public void initialize() {
-    	this.getBaptismRequestServiceBean();    	
+//    	this.getBaptismRequestServiceBean();    	
     	
     	ObservableMap<Object, Object> properties = rootMain.getProperties();
     	Boolean aux = (Boolean)rootMain.getProperties().get("readOnly");

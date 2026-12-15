@@ -10,7 +10,12 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 @EnableAutoConfiguration // Enciende la magia de Spring (DataSource, Hibernate, etc.)
 @ComponentScan(basePackages = {
     "org.fmm.librosparroquiales.common",     // Escanea tus controladores de JavaFX si hiciera falta
-	"org.fmm.librosparroquiales.db.h2.bootstrap"     // Escanea tus controladores de JavaFX si hiciera falta
+	"org.fmm.librosparroquiales.db.h2.bootstrap",     // Escanea tus controladores de JavaFX si hiciera falta
+	"org.fmm.librosparroquiales.javafx",
+	"org.fmm.librosparroquiales.javafx.controller",
+	"org.fmm.librosparroquiales.javafx.controller.address",
+	"org.fmm.librosparroquiales.javafx.controller.gender",
+	"org.fmm.librosparroquiales.javafx.controller.person",
 })
 @EntityScan(basePackages = {"org.fmm.librosparroquiales.common.model"})
 
