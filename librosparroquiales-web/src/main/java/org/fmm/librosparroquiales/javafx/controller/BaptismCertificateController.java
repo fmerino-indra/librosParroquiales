@@ -245,6 +245,8 @@ public class BaptismCertificateController extends AbstractFxController {
             try {
                 if (Desktop.isDesktopSupported()) {
                     Desktop.getDesktop().open(pdfFile); // Abre el visor de PDF del sistema
+                } else {
+                	this.getHostServices().showDocument(pdfFile.getAbsolutePath());
                 }
             } catch (Exception e) {
                 mostrarAlerta("Error", "Error al abrir", "No se pudo abrir el lector de PDF.");

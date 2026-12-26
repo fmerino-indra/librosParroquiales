@@ -1,6 +1,8 @@
 package org.fmm.librosparroquiales.javafx.controller.gender;
 
 import org.fmm.librosparroquiales.common.util.enums.GenderEnum;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import javafx.collections.MapChangeListener;
@@ -22,6 +24,9 @@ public class GenderFragmentController {
     @FXML private VBox root;
 
     private boolean readOnly=true;
+	protected Logger logger = LoggerFactory.getLogger(this.getClass());
+
+    
     @FXML
     public void initialize() {
     	ObservableMap<Object, Object> properties = root.getProperties();
@@ -38,7 +43,8 @@ public class GenderFragmentController {
             if (newValue != null) {
                 ToggleButton botonSeleccionado = (ToggleButton) newValue;
                 String genero = botonSeleccionado.getText();
-                System.out.println("Opción seleccionada: " + genero);
+                logger.debug(String.format("Opción seleccionada: %s", genero));
+                //System.out.println("Opción seleccionada: " + genero);
             }
         });
     }

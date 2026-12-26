@@ -61,7 +61,8 @@ public class AddressShortFragmentController extends AbstractFxController impleme
 				title = "" + change.getValueAdded();
 			}
 
-			System.out.println(change.getKey());
+			logger.debug((String)change.getKey());
+//			System.out.println(change.getKey());
 		});
 		root.getParent();
 		// Inicializaciones si fueran necesarias

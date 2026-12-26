@@ -33,13 +33,17 @@ import javafx.scene.control.cell.PropertyValueFactory;
 @Component
 public class DashboardController extends AbstractFxController{
 	
-	public DashboardController(ApplicationContext springContext, SpringFxmlLoader fxmlLoader) {
+	public DashboardController(ApplicationContext springContext, SpringFxmlLoader fxmlLoader, 
+			BaptismRequestService baptismRequestService,
+			MainLayoutController mainLayoutController) {
 		super(springContext, fxmlLoader);
+		this.baptismRequestService = baptismRequestService;
+		this.mainLayoutController = mainLayoutController;
 	}
 
-	@Autowired
-	private ApplicationContext context;
-	@Autowired 
+	//@Autowired
+	//private ApplicationContext context;
+	//@Autowired 
 	private MainLayoutController mainLayoutController;
 	
     @FXML
@@ -72,7 +76,7 @@ public class DashboardController extends AbstractFxController{
 
     private final ObservableList<BaptismRequest> listaDatos = FXCollections.observableArrayList();
 
-    @Autowired
+//    @Autowired
     private BaptismRequestService baptismRequestService = null;
     @FXML
     public void initialize() {
@@ -244,7 +248,7 @@ public class DashboardController extends AbstractFxController{
 	        
             BaptismCertificateController certificateController = loader.getController();
             certificateController.cargarDatosParaModificar(seleccionando);
-	        
+            certificateController.setHostServices(hostServices);
 	        mainLayoutController.setContenidoCentral(view);
         } catch (Exception e) {
             System.err.println("Error al cambiar a la pantalla de modificación");

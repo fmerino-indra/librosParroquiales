@@ -1,6 +1,8 @@
 package org.fmm.librosparroquiales.javafx;
 
 import org.fmm.librosparroquiales.common.config.LibrosParroquialesConfig;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -19,7 +21,8 @@ public class Launcher {
 	*/
 	
 	private static ConfigurableApplicationContext springContext;
-	
+	private static Logger logger = LoggerFactory.getLogger(Launcher.class);
+
 	public static void main(String[] args) {
 		try {
 			checkFile(args);
@@ -50,8 +53,11 @@ public class Launcher {
         ConfigurableApplicationContext context = SpringApplication.run(Launcher.class, args);
         String appName = context.getEnvironment().getProperty("spring.application.name");
         String datasourceUrl = context.getEnvironment().getProperty("spring.datasource.url");
-        System.out.println(appName);
-        System.out.println(datasourceUrl);
+
+        logger.debug(appName);
+        logger.debug(datasourceUrl);
+//        System.out.println(appName);
+//        System.out.println(datasourceUrl);
 		
 	}
 }

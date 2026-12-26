@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.stereotype.Component;
 
+import javafx.application.HostServices;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -44,7 +45,7 @@ public class MainLayoutController {
     @Autowired
     private SpringFxmlLoader fxmlLoader;
     
-
+    private HostServices hostServices;
 //    public MainLayoutController(ConfigurableApplicationContext springContext) {
 //        this.springContext = springContext;
 //    }
@@ -69,7 +70,7 @@ public class MainLayoutController {
     	
         // Al arrancar, mostramos por defecto el tablero de búsqueda
         //cargarPantalla("/fxml/dashboard.fxml");
-    	mostrarDashboard(null);
+    	//mostrarDashboard(null);
     }
 
     /**
@@ -107,9 +108,19 @@ public class MainLayoutController {
         cargarPantalla("/fxml/visor-certificado.fxml");
     }
 
+    /**
+     * [FMMP] Habrá que cambiar la forma en que se carga fxmlLoader, ya que los test que mockean springContext
+     * no lo cargan si no es por parámetro
+     * @param fxmlPath
+     */
     private void cargarPantalla(String fxmlPath) {
+    	AbstractFxController controller;
         try {
-            Parent view = fxmlLoader.load(fxmlPath);
+            //Parent view = fxmlLoader.load(fxmlPath);
+            FXMLLoader loader = fxmlLoader.getLoader(fxmlPath);
+            Parent view = loader.load();
+            controller = loader.getController();
+            controller.setHostServices(hostServices);
             setContenidoCentral(view);
         } catch (IOException e) {
             e.printStackTrace();
@@ -139,5 +150,13 @@ public class MainLayoutController {
             e.printStackTrace();
         }
     }
+
+	public HostServices getHostServices() {
+		return hostServices;
+	}
+
+	public void setHostServices(HostServices hostServices) {
+		this.hostServices = hostServices;
+	}
     
 }

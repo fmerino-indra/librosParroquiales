@@ -55,14 +55,15 @@ public class PersonSelectorController extends AbstractFxModalController {
 
     private Person personaSeleccionada = null;
     
-    @Autowired
+//    @Autowired
     private PersonService personService = null;
     private GenderEnum genderCriteria = null;
     
     @FXML private PersonFormFragmentController personFormFragmentController;
     
-	public PersonSelectorController(ApplicationContext springContext, SpringFxmlLoader fxmlLoader) {
+	public PersonSelectorController(ApplicationContext springContext, SpringFxmlLoader fxmlLoader, PersonService personService) {
 		super(springContext, fxmlLoader);
+		this.personService = personService;
 	}
 
     @FXML
@@ -120,7 +121,8 @@ public class PersonSelectorController extends AbstractFxModalController {
     @FXML
     void filtrarPersona(ActionEvent event) {
         String filtro = txtFiltro.getText().trim();
-        System.out.println("Buscando en PersonRepository donde nombre/apellidos contengan: " + filtro);
+        logger.debug(String.format("Buscando en PersonRepository donde nombre/apellidos contengan: %s", filtro));
+        //System.out.println("Buscando en PersonRepository donde nombre/apellidos contengan: " + filtro);
         busqueda(filtro, genderCriteria);
     }
 

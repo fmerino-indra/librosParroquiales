@@ -1,14 +1,23 @@
 package org.fmm.librosparroquiales.javafx.controller;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
+import org.fmm.librosparroquiales.common.config.LibrosParroquialesConfigTest;
 import org.fmm.librosparroquiales.javafx.FxTestSupport;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
 
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 
+@SpringBootTest(
+	    classes = LibrosParroquialesConfigTest.class, // <-- Sustituye por tu @SpringBootApplication
+	    webEnvironment = SpringBootTest.WebEnvironment.NONE
+	)
 class MainLayoutControllerTest extends FxTestSupport {
 
     @Test
@@ -61,7 +70,9 @@ class MainLayoutControllerTest extends FxTestSupport {
 
     @Test
     void doesNotReplaceCurrentViewWhenTargetResourceIsMissing() {
-        MainLayoutController controller = load("/fxml/main-layout.fxml", MainLayoutController.class);
+//        MainLayoutController controller = load("/fxml/main-layout.fxml", MainLayoutController.class);
+        MainLayoutController controller = loadMainLayout();
+
         onFxThread(() -> {
             Node original = new Label("current");
             controller.setContenidoCentral(original);
@@ -75,4 +86,18 @@ class MainLayoutControllerTest extends FxTestSupport {
     private static StackPane content(MainLayoutController controller) {
         return (StackPane) field(controller, "contentArea");
     }
+    
+    private static DashboardController loadDashboard() {
+    	DashboardController dashboard = load("/fxml/dashboard.fxml", DashboardController.class);
+    	registerBean(DashboardController.class, dashboard);
+        return dashboard;
+    }
+
+    private static MainLayoutController loadMainLayout() {
+    	MainLayoutController mainLayout = load("/fxml/main-layout.fxml", MainLayoutController.class);
+    	registerBean(MainLayoutController.class, mainLayout);
+        return mainLayout;
+    }
+
+    
 }

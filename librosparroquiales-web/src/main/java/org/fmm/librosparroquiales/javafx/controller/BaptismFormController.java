@@ -108,9 +108,9 @@ public class BaptismFormController extends AbstractFxController {
     
     // --- SERVICIOS ---
     
-    @Autowired
+    //@Autowired
     private BaptismRequestService baptismRequestService;
-    @Autowired
+    //@Autowired
     private PersonService personService;
 //    private RelativeService relativeService;
     
@@ -140,8 +140,12 @@ public class BaptismFormController extends AbstractFxController {
     private boolean esMayorEdad = true;
     private boolean esDireccionCommun = true;
     
-    public BaptismFormController(ApplicationContext springContext, SpringFxmlLoader fxmlLoader) {
+    public BaptismFormController(ApplicationContext springContext, SpringFxmlLoader fxmlLoader,
+    		BaptismRequestService baptismRequestService,
+    		PersonService personService) {
 		super(springContext, fxmlLoader);
+		this.baptismRequestService = baptismRequestService;
+		this.personService = personService;
 		// TODO Auto-generated constructor stub
 	}
 
@@ -261,7 +265,8 @@ public class BaptismFormController extends AbstractFxController {
             // Verde suave indicando mayoría de edad
             lblBadgeEdad.setStyle("-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-background-radius: 15; -fx-padding: 4 12 4 12; -fx-font-size: 12px; -fx-font-weight: bold;");
             
-        	System.out.println("[FMMP] Mayor selected");
+            logger.debug("[FMMP] Mayor selected");
+        	//System.out.println("[FMMP] Mayor selected");
             panelDireccionCandidatoMayor.setVisible(true);
             panelDireccionCandidatoMayor.setManaged(true);
             //addressMayorFragmentController.displayAddress(this.baptismRequest.getCandidate().getAddress());
@@ -272,7 +277,8 @@ public class BaptismFormController extends AbstractFxController {
             // Azul clásico indicando minoría de edad
             lblBadgeEdad.setStyle("-fx-background-color: #3498db; -fx-text-fill: white; -fx-background-radius: 15; -fx-padding: 4 12 4 12; -fx-font-size: 12px; -fx-font-weight: bold;");
             
-        	System.out.println("[FMMP] Menor selected");
+            logger.debug("[FMMP] Menor selected");
+        	//System.out.println("[FMMP] Menor selected");
             panelDireccionCandidatoMayor.setVisible(false);
             panelDireccionCandidatoMayor.setManaged(false);
             this.esMayorEdad = false;
@@ -496,9 +502,12 @@ public class BaptismFormController extends AbstractFxController {
 	}
 
     private void mapeaStep04() {
-    	baptismRequest.setBook(Integer.parseInt(txtRegLibro.getText()));
-    	baptismRequest.setSheet(Integer.parseInt(txtRegFolio.getText()));
-    	baptismRequest.setNumber(Integer.parseInt(txtRegNumero.getText()));
+    	if (txtRegLibro.getText() != null && !"".equals(txtRegLibro.getText()))
+    		baptismRequest.setBook(Integer.parseInt(txtRegLibro.getText()));
+    	if (txtRegFolio.getText() != null && !"".equals(txtRegFolio.getText()))
+    		baptismRequest.setSheet(Integer.parseInt(txtRegFolio.getText()));
+    	if (txtRegNumero.getText() != null && !"".equals(txtRegNumero.getText()))
+    		baptismRequest.setNumber(Integer.parseInt(txtRegNumero.getText()));
     }
     private boolean validarPaso(int paso) {
         // Validaciones básicas para evitar nulos molestos
