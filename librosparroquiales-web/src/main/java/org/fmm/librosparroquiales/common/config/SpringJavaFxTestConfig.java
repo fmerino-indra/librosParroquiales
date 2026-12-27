@@ -20,5 +20,5 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 @EntityScan(basePackages = {"org.fmm.librosparroquiales.common.model"})
 
 @EnableJpaRepositories(basePackages = "org.fmm.librosparroquiales.common.repository") // Fuerza a Spring a levantar tus repositorios JPA del modelo
-public class LibrosParroquialesConfig {
+public class SpringJavaFxTestConfig {
 }

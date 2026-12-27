@@ -1,10 +1,13 @@
 package org.fmm.librosparroquiales.common.config;
 
+import org.fmm.librosparroquiales.javafx.SpringFxTestSupport;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 
+import javafx.stage.Stage;
+
 @Configuration
-//@EnableAutoConfiguration // Enciende la magia de Spring (DataSource, Hibernate, etc.)
 @ComponentScan(basePackages = {
 	"org.fmm.librosparroquiales.javafx",
 	"org.fmm.librosparroquiales.javafx.controller",
@@ -12,8 +15,13 @@ import org.springframework.context.annotation.Configuration;
 	"org.fmm.librosparroquiales.javafx.controller.gender",
 	"org.fmm.librosparroquiales.javafx.controller.person",
 })
-//@EntityScan(basePackages = {"org.fmm.librosparroquiales.common.model"})
-
-//@EnableJpaRepositories(basePackages = "org.fmm.librosparroquiales.common.repository") // Fuerza a Spring a levantar tus repositorios JPA del modelo
 public class LibrosParroquialesConfigTest {
+
+    @Bean("primaryStage")
+    public Stage primaryStage() throws Exception {
+    	return SpringFxTestSupport.onFxThread(() -> {
+            return new Stage();
+        });
+    }
+
 }

@@ -1,6 +1,7 @@
 package org.fmm.librosparroquiales.javafx;
 
 import java.io.IOException;
+import java.net.URL;
 
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -25,7 +26,11 @@ public class SpringFxmlLoader {
 
     // Útil si además necesitas obtener la instancia del controlador recién cargado
     public FXMLLoader getLoader(String fxmlPath) {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+    	URL resource = getClass().getResource(fxmlPath);
+    	if (resource == null)
+    		throw new IllegalArgumentException(String.format("No se encontró el archivo FXML: %s", fxmlPath));
+    	
+        FXMLLoader loader = new FXMLLoader(resource);
         loader.setControllerFactory(context::getBean);
         return loader;
     }

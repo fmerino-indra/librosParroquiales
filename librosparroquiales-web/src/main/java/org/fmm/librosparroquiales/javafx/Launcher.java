@@ -1,6 +1,6 @@
 package org.fmm.librosparroquiales.javafx;
 
-import org.fmm.librosparroquiales.common.config.LibrosParroquialesConfig;
+import org.fmm.librosparroquiales.common.config.SpringJavaFxTestConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.SpringApplication;
@@ -28,7 +28,7 @@ public class Launcher {
 			checkFile(args);
             // 1. Arrancamos Spring Boot de forma clásica (desactivando el servidor web)
             // Cambia 'TuClaseApplicationDelModelo.class' por tu clase real con @SpringBootApplication
-            springContext = new SpringApplicationBuilder(LibrosParroquialesConfig.class)
+            springContext = new SpringApplicationBuilder(SpringJavaFxTestConfig.class)
                     .web(org.springframework.boot.WebApplicationType.NONE)
                     .run(args);
 

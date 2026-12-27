@@ -119,8 +119,8 @@ public class DashboardController extends AbstractFxController{
         String texto = txtBuscar.getText();
         System.out.println("Buscando en la base de datos: " + texto);
         Page<BaptismRequest> resultados = baptismRequestService.getBaptismRequest(texto, null, null);
-        
-        listaDatos.setAll(resultados.getContent());
+        if (resultados != null)
+        	listaDatos.setAll(resultados.getContent());
         // Aquí harás: 
         // List<BaptismRequest> resultados = baptismService.searchRequests(texto);
         // listaDatos.setAll(resultados);

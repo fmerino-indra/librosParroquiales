@@ -55,7 +55,9 @@ public class BaptismRequestServiceImpl implements BaptismRequestService {
     @Override
     public Page<BaptismRequest> getBaptismRequest(String criterio, LocalDate from, LocalDate to) {
         Pageable pageable = PageRequest.of(0, 20, Sort.by("br.appointment").descending());
-        return baptismRequestRepository.listBaptismRequestByCriterioAndDate(criterio, from, to, pageable);
+        Page<BaptismRequest> result = null;
+        result = baptismRequestRepository.listBaptismRequestByCriterioAndDate(criterio, from, to, pageable);
+        return result;
     }
 
     @Override

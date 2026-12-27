@@ -1,6 +1,6 @@
 package org.fmm.librosparroquiales.javafx;
 
-import org.fmm.librosparroquiales.common.config.LibrosParroquialesConfig;
+import org.fmm.librosparroquiales.common.config.SpringJavaFxTestConfig;
 import org.fmm.librosparroquiales.ui.LibrosparroquialesFxApp;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,7 +17,7 @@ public class LauncherLibrosparroquialesFxApp {
     }
 	
 	private static void checkFile(String[] args) {
-        ConfigurableApplicationContext context = SpringApplication.run(LibrosParroquialesConfig.class, args);
+        ConfigurableApplicationContext context = SpringApplication.run(SpringJavaFxTestConfig.class, args);
         String appName = context.getEnvironment().getProperty("spring.application.name");
         String datasourceUrl = context.getEnvironment().getProperty("spring.datasource.url");
         logger.debug(appName);

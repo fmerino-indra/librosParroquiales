@@ -4,6 +4,7 @@ import java.io.IOException;
 
 import org.fmm.librosparroquiales.javafx.SpringFxmlLoader;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.stereotype.Component;
 
@@ -18,12 +19,16 @@ import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
 @Component
-public class MainLayoutController {
+public class MainLayoutController extends AbstractFxController {
 
 	// 1. Variable estática que guardará la única instancia viva del contenedor principal
     //private static MainLayoutController instance;
     
-    @FXML
+    public MainLayoutController(ApplicationContext springContext, SpringFxmlLoader fxmlLoader) {
+		super(springContext, fxmlLoader);
+	}
+
+	@FXML
     private StackPane contentArea; // El contenedor central de tu FXML
 
     @FXML
@@ -122,8 +127,9 @@ public class MainLayoutController {
             controller = loader.getController();
             controller.setHostServices(hostServices);
             setContenidoCentral(view);
-        } catch (IOException e) {
-            e.printStackTrace();
+        } catch (IllegalArgumentException| IOException e) {
+        	logger.error("Se ha producido un error al cargar la pantalla: ", e);
+//            e.printStackTrace();
         }
     }
     

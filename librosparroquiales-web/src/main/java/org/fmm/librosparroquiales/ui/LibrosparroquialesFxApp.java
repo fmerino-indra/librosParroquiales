@@ -3,7 +3,7 @@ package org.fmm.librosparroquiales.ui;
 import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
 
-import org.fmm.librosparroquiales.common.config.LibrosParroquialesConfig;
+import org.fmm.librosparroquiales.common.config.SpringJavaFxTestConfig;
 import org.fmm.librosparroquiales.javafx.SpringFxmlLoader;
 import org.fmm.librosparroquiales.javafx.controller.MainLayoutController;
 import org.springframework.boot.builder.SpringApplicationBuilder;
@@ -31,7 +31,7 @@ public class LibrosparroquialesFxApp extends Application {
         primaryStage.show();
 
         CompletableFuture.supplyAsync(() -> {
-            SpringApplicationBuilder builder = new SpringApplicationBuilder(LibrosParroquialesConfig.class)
+            SpringApplicationBuilder builder = new SpringApplicationBuilder(SpringJavaFxTestConfig.class)
             		.initializers(ctx -> ctx.getBeanFactory().registerSingleton("primaryStage", primaryStage));
             return builder.run(getParameters().getRaw().toArray(String[]::new));
         })
