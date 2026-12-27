@@ -1,0 +1,52 @@
+plugins {
+    id 'application'
+    id 'org.openjfx.javafxplugin' version '0.1.0'
+}
+
+dependencies {
+    implementation platform('org.springframework.boot:spring-boot-dependencies:3.4.1')
+    implementation project(':librosparroquiales-model')
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-json'
+    implementation 'org.openjfx:javafx-controls:21'
+    implementation 'org.openjfx:javafx-fxml:21'
+
+    testImplementation('org.springframework.boot:spring-boot-starter-test') {
+        exclude group: 'org.junit.vintage', module: 'junit-vintage-engine'
+    }
+    testImplementation 'org.mockito:mockito-core'
+    testImplementation 'org.springframework.security:spring-security-test'
+    
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2' // o la versión que uses
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    
+}
+
+javafx {
+    version = '21'
+    modules = ['javafx.controls', 'javafx.fxml']
+}
+
+application {
+    mainClass = 'org.fmm.librosparroquiales.javafx.AppFx'
+}
+
+def springActiveProfile = providers.gradleProperty('springActiveProfile').orElse('h2')
+
+tasks.named('processResources') {
+    inputs.property('springActiveProfile', springActiveProfile)
+
+    filesMatching('application.yaml') {
+        filter(
+            org.apache.tools.ant.filters.ReplaceTokens,
+            tokens: ['spring.active.profile': springActiveProfile.get()]
+        )
+    }
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform {
+        includeTags 'unit'
+    }
+}
+
