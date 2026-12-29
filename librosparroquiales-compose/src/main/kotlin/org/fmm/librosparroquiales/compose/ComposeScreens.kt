@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -28,11 +29,17 @@ import androidx.compose.material3.Divider
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.PasswordVisualTransformation
+//import androidx.compose.material3.PasswordVisualTransformation
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,11 +53,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.fmm.librosparroquiales.common.model.Address
 import org.fmm.librosparroquiales.common.model.BaptismRequest
 import org.fmm.librosparroquiales.common.model.Person
@@ -165,7 +180,7 @@ private fun DashboardScreen(
                         )
                     }
                 }
-                Divider()
+                HorizontalDivider()
                 LazyColumn(Modifier.fillMaxSize()) {
                     items(controller.requests) { request ->
                         val selected = request == controller.selectedRequest
@@ -776,6 +791,36 @@ private fun GenderChooser(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    val options: List<Pair<GenderEnum, String>> = listOf(GenderEnum.M to "Varón", GenderEnum.F to "Mujer")
+
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Medium,
+            color = Navy
+        )
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().height(38.dp)) {
+            options.forEachIndexed { index, (genderOption, text) ->
+                SegmentedButton(
+                    selected = controller.gender == genderOption,
+                    onClick = { controller.select(genderOption) },
+                    enabled = enabled,
+                    shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
+                    label = { Text(text, fontSize = 13.sp)}
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun GenderChooserOld(
+    label: String,
+    controller: GenderFragmentController,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
     Column(modifier) {
         Text("$label:")
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -901,6 +946,133 @@ private fun MessageDialog(title: String, message: String, onDismiss: () -> Unit)
 
 @Composable
 internal fun ComposeMasterPasswordScreen(
+    firstSetup: Boolean,
+    error: String?,
+    onSubmit: (CharArray) -> Unit,
+    onCancel: () -> Unit,
+) {
+    var password by remember(firstSetup) { mutableStateOf("") }
+    var confirmation by remember(firstSetup) { mutableStateOf("") }
+    var validationError by remember(firstSetup) { mutableStateOf<String?>(null) }
+
+    val passwordFocusRequester = remember { FocusRequester() }
+    val confirmationFocusRequester = remember { FocusRequester() }
+
+    fun submit() {
+        when {
+            password.isBlank() -> validationError = "La contraseña no puede estar vacía."
+            firstSetup && password != confirmation -> validationError = "Las contraseñas no coinciden"
+            else -> {
+                val secret = password.toCharArray()
+                password = ""
+                confirmation = ""
+                validationError = null
+                onSubmit(secret)
+            }
+        }
+    }
+
+    LaunchedEffect(firstSetup) {
+        passwordFocusRequester.requestFocus()
+    }
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = {
+            Text(if (firstSetup) "Primera configuración" else "Acceso a la base de datos")
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(
+                    if (firstSetup) {
+                        "Crea una contraseña maestra para proteger la base de datos."
+                    } else {
+                        "Introduce la contraseña maestra."
+                    },
+                )
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = {
+                        password = it
+                        validationError = null
+                    },
+                    label = { Text("Contraseña maestra") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true,
+                    modifier = Modifier
+                        .focusRequester(passwordFocusRequester)
+                        .onPreviewKeyEvent { event ->
+                            if (event.type == KeyEventType.KeyDown &&
+                                (event.key == Key.Enter || event.key == Key.NumPadEnter)
+                            ) {
+                                if (firstSetup) {
+                                    confirmationFocusRequester.requestFocus()
+                                } else {
+                                    submit()
+                                }
+                                true
+                            } else {
+                                false
+                            }
+                        },
+                )
+                if (firstSetup) {
+                    OutlinedTextField(
+                        value = confirmation,
+                        onValueChange = {
+                            confirmation = it
+                            validationError = null
+                        },
+                        label = { Text("Repite la contraseña") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        singleLine = true,
+                        modifier = Modifier
+                            .focusRequester(confirmationFocusRequester)
+                            .onPreviewKeyEvent { event ->
+                                if (event.type == KeyEventType.KeyDown &&
+                                    (event.key == Key.Enter || event.key == Key.NumPadEnter)
+                                ) {
+                                    submit()
+                                    true
+                                } else {
+                                    false
+                                }
+                            }
+                    )
+                }
+                (validationError ?: error)?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error)
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    when {
+                        password.isBlank() -> validationError = "La contraseña no puede estar vacía."
+                        firstSetup && password != confirmation ->
+                            validationError = "Las contraseñas no coinciden."
+                        else -> {
+                            val secret = password.toCharArray()
+                            password = ""
+                            confirmation = ""
+                            validationError = null
+                            onSubmit(secret)
+                        }
+                    }
+                },
+            ) {
+                Text(if (firstSetup) "Crear" else "Desbloquear")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onCancel) { Text("Cancelar") }
+        },
+    )
+}
+
+
+@Composable
+internal fun ComposeMasterPasswordScreenOld(
     firstSetup: Boolean,
     error: String?,
     onSubmit: (CharArray) -> Unit,
