@@ -17,4 +17,5 @@ public interface PersonService {
     public Optional<Mother> findMotherByPerson(Person person);
     public Optional<GrandFather> findGrandFatherByPerson(Person person);
 	public Optional<GrandMother> findGrandMotherByPerson(Person person);
+	List<Person> findPersonByCriteria(String rawCriteria, GenderEnum gender);
 }
