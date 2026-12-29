@@ -84,6 +84,10 @@ class DashboardController(private val baptismRequestService: BaptismRequestServi
         selectedRequest = request
     }
 
+    fun clear() {
+        selectedRequest = null
+    }
+
     fun dismissMessage() {
         error = null
     }
@@ -176,6 +180,9 @@ class PersonSelectorController(private val personService: PersonService) {
         val person = personForm.createPerson(genderCriteria)
         selectedPerson = person
         return person
+    }
+    fun clear() {
+        this.selectedPerson = null
     }
 }
 

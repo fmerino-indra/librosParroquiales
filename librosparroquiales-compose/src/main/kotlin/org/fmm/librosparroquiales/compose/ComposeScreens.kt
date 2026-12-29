@@ -15,27 +15,34 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Search
+
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Divider
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-//import androidx.compose.material3.PasswordVisualTransformation
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -62,10 +69,12 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
 import org.fmm.librosparroquiales.common.model.Address
 import org.fmm.librosparroquiales.common.model.BaptismRequest
 import org.fmm.librosparroquiales.common.model.Person
@@ -184,12 +193,28 @@ private fun DashboardScreen(
                 LazyColumn(Modifier.fillMaxSize()) {
                     items(controller.requests) { request ->
                         val selected = request == controller.selectedRequest
+                        val interactionSource = remember { MutableInteractionSource() }
+                        val isHovered by interactionSource.collectIsHoveredAsState()
+
+                        val rowBackground = when {
+                            selected -> Color(0xFFD6EAF8)
+                            isHovered -> Color(0xFFEBF5FB)
+                            else -> Color.Transparent
+                        }
+
                         Row(
                             Modifier.fillMaxWidth()
-                                .background(if (selected) Color(0xFFD6EAF8) else Color.Transparent)
+                                .hoverable(interactionSource)
+                                .background(rowBackground)
                                 .pointerInput(request) {
                                     detectTapGestures(
-                                        onTap = { controller.select(request) },
+                                        onTap = {
+                                            if (request == controller.selectedRequest) {
+                                                controller.clear()
+                                            } else {
+                                                controller.select(request)
+                                            }
+                                        },
                                         onDoubleTap = {
                                             controller.select(request)
                                             onEdit(request)
@@ -213,7 +238,7 @@ private fun DashboardScreen(
                                 )
                             }
                         }
-                        Divider(color = Color(0xFFE5E7E9))
+                        HorizontalDivider(color = Color(0xFFE5E7E9))
                     }
                 }
             }
@@ -275,7 +300,7 @@ private fun BaptismFormScreen(controller: BaptismFormController) {
                     containerColor = if (controller.currentStep == 4) Orange else Green,
                 ),
             ) {
-                Text(if (controller.currentStep == 4) "Guardar Alta" else "Siguiente", color = Color.White)
+                Text(if (controller.currentStep == 4) "Guardar" else "Siguiente", color = Color.White)
             }
         }
     }
@@ -322,7 +347,7 @@ private fun BaptismFormScreen(controller: BaptismFormController) {
 @Composable
 private fun CandidateStep(controller: BaptismFormController) {
     Text("Paso 1: Datos del Candidato al Bautismo", color = Navy, style = MaterialTheme.typography.titleMedium)
-    Divider()
+    HorizontalDivider()
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("SECCIÓN CANDIDATO", color = Navy, fontWeight = FontWeight.Bold)
         val date = controller.candidateBirthday.toLocalDateOrNull()
@@ -354,7 +379,7 @@ private fun CandidateStep(controller: BaptismFormController) {
 @Composable
 private fun ParentsStep(controller: BaptismFormController, selectedRole: androidx.compose.runtime.MutableState<PersonRole?>) {
     Text("Paso 2: Datos de los Padres", color = Navy, style = MaterialTheme.typography.titleMedium)
-    Divider()
+    HorizontalDivider()
     PersonRole.values().filter { it == PersonRole.FATHER || it == PersonRole.MOTHER }.forEach { role ->
         PersonSearcher(
             role,
@@ -402,7 +427,7 @@ private fun ParentsStep(controller: BaptismFormController, selectedRole: android
 @Composable
 private fun SponsorsStep(controller: BaptismFormController, selectedRole: androidx.compose.runtime.MutableState<PersonRole?>) {
     Text("Paso 3: Padrinos y Abuelos", color = Navy, style = MaterialTheme.typography.titleMedium)
-    Divider()
+    HorizontalDivider()
     Text("Padrinos", color = Navy, fontWeight = FontWeight.Bold)
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         listOf(PersonRole.GODFATHER, PersonRole.GODMOTHER).forEach { role ->
@@ -415,7 +440,7 @@ private fun SponsorsStep(controller: BaptismFormController, selectedRole: androi
             )
         }
     }
-    Divider()
+    HorizontalDivider()
     Text("Abuelos", color = Navy, fontWeight = FontWeight.Bold)
     listOf(
         PersonRole.FATHER_GRANDFATHER,
@@ -440,7 +465,7 @@ private fun SponsorsStep(controller: BaptismFormController, selectedRole: androi
 @Composable
 private fun RegistryStep(controller: BaptismFormController, selectedRole: androidx.compose.runtime.MutableState<PersonRole?>) {
     Text("Paso 4: Datos de la Celebración y Registro", color = Navy, style = MaterialTheme.typography.titleMedium)
-    Divider()
+    HorizontalDivider()
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         DateInput("Fecha de Celebración *", controller.celebrationDate, { controller.celebrationDate = it }, Modifier.weight(1f))
         PersonSearcher(
@@ -476,7 +501,7 @@ private fun CertificateScreen(controller: BaptismCertificateController, onCancel
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text("Certificar Certificdo de Bautismo", color = Navy, style = MaterialTheme.typography.titleMedium)
-            Divider()
+            HorizontalDivider()
             val candidate = request?.candidate
             val person = candidate?.personData
             val birthDate = candidate?.birthday
@@ -562,8 +587,25 @@ private fun PersonSearcher(
                 modifier = Modifier.weight(1f),
                 singleLine = true,
             )
+            FilledTonalIconButton(
+                onClick = { onOpen(role) },
+                modifier = Modifier.height(38.dp).width(38.dp),
+            ) {
+                Icon(Icons.Default.Search, contentDescription = "Buscar ${role.fieldLabel}")
+            }
+            IconButton(
+                onClick = controller::clear,
+                enabled = selected != null,
+                modifier = Modifier.height(38.dp).width(38.dp),
+            ) {
+                Icon(Icons.Default.Clear, contentDescription = "Limpiar ${role.fieldLabel}")
+            }
+
+            /*
             OutlinedButton(onClick = { onOpen(role) }) { Text("Buscar") }
             OutlinedButton(onClick = controller::clear, enabled = selected != null) { Text("Limpiar") }
+
+             */
         }
     }
 }
@@ -603,8 +645,19 @@ private fun AddressShortForm(
                 modifier = Modifier.weight(1f),
                 singleLine = true,
             )
-            OutlinedButton(onClick = controller::openPicker) { Text("Buscar") }
-            OutlinedButton(onClick = controller::clear, enabled = address != null) { Text("Limpiar") }
+            FilledTonalIconButton(
+                onClick = controller::openPicker,
+                modifier = Modifier.height(38.dp).width(38.dp),
+            ) {
+                Icon(Icons.Default.Search, contentDescription = "Buscar dirección")
+            }
+            IconButton(
+                onClick = controller::clear,
+                enabled = address != null,
+                modifier = Modifier.height(38.dp).width(38.dp),
+            ) {
+                Icon(Icons.Default.Clear, contentDescription = "Limpiar dirección")
+            }
         }
     }
     if (controller.pickerOpen) {
@@ -650,14 +703,31 @@ private fun PersonSelectorDialog(
                             Text(it, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                         }
                     }
-                    Divider()
+                    HorizontalDivider()
                     LazyColumn(Modifier.weight(1f)) {
                         items(controller.results) { person ->
+                            val selected = person == controller.selectedPerson
+                            val interactionSource = remember { MutableInteractionSource() }
+                            val isHovered by interactionSource.collectIsHoveredAsState()
+
+                            val rowBackground = when {
+                                selected -> Color(0XFFD6EAF8)
+                                isHovered -> Color(0xFFEBF5FB)
+                                else -> Color.Transparent
+                            }
                             Row(
                                 Modifier.fillMaxWidth()
+                                    .hoverable(interactionSource)
+                                    .background(rowBackground)
                                     .pointerInput(person) {
                                         detectTapGestures(
-                                            onTap = { controller.select(person) },
+                                            onTap = {
+                                                if (person == controller.selectedPerson) {
+                                                    controller.clear()
+                                                } else {
+                                                    controller.select(person)
+                                                }
+                                            },
                                             onDoubleTap = {
                                                 controller.select(person)
                                                 onSelected(person)
@@ -672,7 +742,7 @@ private fun PersonSelectorDialog(
                                 Text(person.surname2.orEmpty(), Modifier.weight(1f))
                                 Text(person.birthday?.toString().orEmpty(), Modifier.weight(1f))
                             }
-                            Divider()
+                            HorizontalDivider(color = Color(0xFFE5E7E9))
                         }
                     }
                     controller.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -721,7 +791,7 @@ private fun AddressSelectorDialog(
                             Text(it, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                         }
                     }
-                    Divider()
+                    HorizontalDivider()
                     Text("No se encontraron registros.", modifier = Modifier.padding(12.dp))
                     controller.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
@@ -810,32 +880,6 @@ private fun GenderChooser(
                     label = { Text(text, fontSize = 13.sp)}
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun GenderChooserOld(
-    label: String,
-    controller: GenderFragmentController,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-) {
-    Column(modifier) {
-        Text("$label:")
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            RadioButton(
-                selected = controller.gender == GenderEnum.M,
-                onClick = { controller.select(GenderEnum.M) },
-                enabled = enabled,
-            )
-            Text("Varón", Modifier.clickable(enabled) { controller.select(GenderEnum.M) })
-            RadioButton(
-                selected = controller.gender == GenderEnum.F,
-                onClick = { controller.select(GenderEnum.F) },
-                enabled = enabled,
-            )
-            Text("Mujer", Modifier.clickable(enabled) { controller.select(GenderEnum.F) })
         }
     }
 }
@@ -1070,6 +1114,128 @@ internal fun ComposeMasterPasswordScreen(
     )
 }
 
+@Composable
+internal fun StartupMessage(message: String) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(message, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+internal fun StartupFailure(message: String, onClose: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("No se pudo iniciar la aplicación") },
+        text = { Text(message) },
+        confirmButton = { TextButton(onClick = onClose) { Text("Cerrar") } },
+    )
+}
+
+/**
+ * Old Section
+ */
+@Composable
+private fun PersonSearcherOld(
+    role: PersonRole,
+    selected: Person?,
+    modifier: Modifier = Modifier,
+    onOpen: (PersonRole) -> Unit,
+    onPersonSelected: (PersonRole, Person?) -> Unit,
+) {
+    val controller = remember(role) {
+        PersonSearcherFragmentController(role, onPersonSelected)
+    }
+    LaunchedEffect(selected) {
+        controller.setPerson(selected)
+    }
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(role.fieldLabel, fontWeight = FontWeight.Bold, color = Navy)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            OutlinedTextField(
+                value = controller.selectedPerson?.fullName.orEmpty(),
+                onValueChange = {},
+                readOnly = true,
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+            )
+            OutlinedButton(onClick = { onOpen(role) }) { Text("Buscar") }
+            OutlinedButton(onClick = controller::clear, enabled = selected != null) { Text("Limpiar") }
+        }
+    }
+}
+
+@Composable
+private fun AddressShortFormOld(
+    title: String,
+    address: Address?,
+    onAddressChanged: (Address?) -> Unit,
+) {
+    val controller = remember(title) { AddressShortFragmentController(title, onAddressChanged) }
+    LaunchedEffect(address) { controller.setAddress(address) }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, fontWeight = FontWeight.Bold, color = Navy)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            OutlinedTextField(
+                value = address?.id?.toString().orEmpty(),
+                onValueChange = {},
+                label = { Text("ID") },
+                readOnly = true,
+                modifier = Modifier.width(70.dp),
+                singleLine = true,
+            )
+            OutlinedTextField(
+                value = address?.fullAddress1.orEmpty(),
+                onValueChange = {},
+                label = { Text("Dirección") },
+                readOnly = true,
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+            )
+            OutlinedTextField(
+                value = address?.fullAddress2.orEmpty(),
+                onValueChange = {},
+                label = { Text("Localidad") },
+                readOnly = true,
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+            )
+            OutlinedButton(onClick = controller::openPicker) { Text("Buscar") }
+            OutlinedButton(onClick = controller::clear, enabled = address != null) { Text("Limpiar") }
+        }
+    }
+    if (controller.pickerOpen) {
+        val selector = remember { AddressSelectorController() }
+        AddressSelectorDialog(selector, onDismiss = { controller.pickerOpen = false }) {
+            controller.select(it)
+        }
+    }
+}
+
+@Composable
+private fun GenderChooserOld(
+    label: String,
+    controller: GenderFragmentController,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    Column(modifier) {
+        Text("$label:")
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            RadioButton(
+                selected = controller.gender == GenderEnum.M,
+                onClick = { controller.select(GenderEnum.M) },
+                enabled = enabled,
+            )
+            Text("Varón", Modifier.clickable(enabled) { controller.select(GenderEnum.M) })
+            RadioButton(
+                selected = controller.gender == GenderEnum.F,
+                onClick = { controller.select(GenderEnum.F) },
+                enabled = enabled,
+            )
+            Text("Mujer", Modifier.clickable(enabled) { controller.select(GenderEnum.F) })
+        }
+    }
+}
 
 @Composable
 internal fun ComposeMasterPasswordScreenOld(
@@ -1149,19 +1315,3 @@ internal fun ComposeMasterPasswordScreenOld(
     )
 }
 
-@Composable
-internal fun StartupMessage(message: String) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(message, textAlign = TextAlign.Center)
-    }
-}
-
-@Composable
-internal fun StartupFailure(message: String, onClose: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text("No se pudo iniciar la aplicación") },
-        text = { Text(message) },
-        confirmButton = { TextButton(onClick = onClose) { Text("Cerrar") } },
-    )
-}
