@@ -2,3 +2,4 @@ rootProject.name = 'librosparroquiales'
 
 include 'librosparroquiales-model'
 include 'librosparroquiales-web'
+include 'librosparroquiales-compose'
