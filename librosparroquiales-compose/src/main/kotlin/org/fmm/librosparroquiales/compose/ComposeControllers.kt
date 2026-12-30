@@ -165,7 +165,8 @@ class PersonSelectorController(private val personService: PersonService) {
             val criteria = filter.trim()
             selectedPerson = null
             results.clear()
-            results.addAll(personService.findPersonByGender(criteria, criteria, criteria, genderCriteria))
+//            results.addAll(personService.findPersonByGender(criteria, criteria, criteria, genderCriteria))
+            results.addAll(elements = personService.findPersonByCriteria(criteria, genderCriteria))
             error = null
         } catch (exception: Exception) {
             error = exception.message ?: "No se pudo buscar personas."
