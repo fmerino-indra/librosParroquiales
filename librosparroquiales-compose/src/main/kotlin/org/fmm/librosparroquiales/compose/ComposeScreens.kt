@@ -1,7 +1,6 @@
 package org.fmm.librosparroquiales.compose
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,7 +25,6 @@ import androidx.compose.foundation.verticalScroll
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Search
 
 import androidx.compose.material3.AlertDialog
@@ -43,7 +41,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -224,17 +221,34 @@ private fun DashboardScreen(
                                 .padding(vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            val values = listOf(
+                            val textValues = listOf(
                                 request.appointment?.toString().orEmpty(),
                                 request.baptizingFullName.orEmpty(),
                                 request.parentNames.orEmpty(),
-                                listOfNotNull(request.book, request.sheet, request.number).joinToString(" / "),
-                                "",
+                                listOfNotNull(request.book, request.sheet, request.number).joinToString(" / ")
                             )
-                            values.forEachIndexed { index, value ->
+                            val weights = listOf(1f, 2f, 2f, 1.2f)
+                            textValues.forEachIndexed { index, value ->
                                 Text(
                                     value,
-                                    modifier = Modifier.weight(listOf(1f, 2f, 2f, 1.2f, 1f)[index]).padding(horizontal = 6.dp),
+                                    modifier = Modifier.weight(weights[index]).padding(horizontal = 6.dp),
+                                )
+                            }
+                            Box(
+                                modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
+                                contentAlignment = Alignment.CenterStart,
+                            ) {
+                                Text(
+                                    text = if (request.isCelebrated) "Celebrado" else "Pendiente",
+                                    color = Color.White,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier
+                                        .background(
+                                            color = if (request.isCelebrated) Green else Orange,
+                                            shape = RoundedCornerShape(12.dp),
+                                        )
+                                        .padding(horizontal = 10.dp, vertical = 3.dp),
                                 )
                             }
                         }
@@ -369,9 +383,9 @@ private fun CandidateStep(controller: BaptismFormController) {
         GenderChooser("Sexo", controller.candidateGender, Modifier.weight(1f))
     }
     if (Person.isAdultToday(controller.candidateBirthday.toLocalDateOrNull())) {
-        AddressShortForm(
-            "Dirección del Domicilio Candidato",
-            controller.candidateAddress,
+        AddressShortForm(title = "Dirección del Domicilio Candidato",
+            address = controller.candidateAddress,
+            onCreateSelector = controller::createController
         ) { controller.setAddress("candidate", it) }
     }
 }
@@ -392,7 +406,10 @@ private fun ParentsStep(controller: BaptismFormController, selectedRole: android
     if (controller.commonAddressMode) {
         Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFF9F9F9))) {
             Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                AddressShortForm("Dirección del Domicilio Familiar:", controller.commonAddress) {
+                AddressShortForm(title= "Dirección del Domicilio Familiar:",
+                    address = controller.commonAddress,
+                    onCreateSelector = controller::createController
+                ) {
                     controller.setAddress("common", it)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -405,7 +422,9 @@ private fun ParentsStep(controller: BaptismFormController, selectedRole: android
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AddressShortForm("Dirección del Padre", controller.fatherAddress) { controller.setAddress("father", it) }
+                AddressShortForm(title = "Dirección del Padre",
+                    address = controller.fatherAddress,
+                    onCreateSelector = controller::createController) { controller.setAddress("father", it) }
                 OutlinedButton(onClick = {
                     controller.requestAddressUnification("del Padre", controller.fatherAddress)
                 }) {
@@ -413,7 +432,9 @@ private fun ParentsStep(controller: BaptismFormController, selectedRole: android
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AddressShortForm("Dirección de la Madre", controller.motherAddress) { controller.setAddress("mother", it) }
+                AddressShortForm(title = "Dirección de la Madre",
+                    address = controller.motherAddress,
+                    onCreateSelector = controller::createController) { controller.setAddress("mother", it) }
                 OutlinedButton(onClick = {
                     controller.requestAddressUnification("de la Madre", controller.motherAddress)
                 }) {
@@ -611,64 +632,6 @@ private fun PersonSearcher(
 }
 
 @Composable
-private fun AddressShortForm(
-    title: String,
-    address: Address?,
-    onAddressChanged: (Address?) -> Unit,
-) {
-    val controller = remember(title) { AddressShortFragmentController(title, onAddressChanged) }
-    LaunchedEffect(address) { controller.setAddress(address) }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title, fontWeight = FontWeight.Bold, color = Navy)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedTextField(
-                value = address?.id?.toString().orEmpty(),
-                onValueChange = {},
-                label = { Text("ID") },
-                readOnly = true,
-                modifier = Modifier.width(70.dp),
-                singleLine = true,
-            )
-            OutlinedTextField(
-                value = address?.fullAddress1.orEmpty(),
-                onValueChange = {},
-                label = { Text("Dirección") },
-                readOnly = true,
-                modifier = Modifier.weight(1f),
-                singleLine = true,
-            )
-            OutlinedTextField(
-                value = address?.fullAddress2.orEmpty(),
-                onValueChange = {},
-                label = { Text("Localidad") },
-                readOnly = true,
-                modifier = Modifier.weight(1f),
-                singleLine = true,
-            )
-            FilledTonalIconButton(
-                onClick = controller::openPicker,
-                modifier = Modifier.height(38.dp).width(38.dp),
-            ) {
-                Icon(Icons.Default.Search, contentDescription = "Buscar dirección")
-            }
-            IconButton(
-                onClick = controller::clear,
-                enabled = address != null,
-                modifier = Modifier.height(38.dp).width(38.dp),
-            ) {
-                Icon(Icons.Default.Clear, contentDescription = "Limpiar dirección")
-            }
-        }
-    }
-    if (controller.pickerOpen) {
-        val selector = remember { AddressSelectorController() }
-        AddressSelectorDialog(selector, onDismiss = { controller.pickerOpen = false }) {
-            controller.select(it)
-        }
-    }
-}
-
-@Composable
 private fun PersonSelectorDialog(
     controller: PersonSelectorController,
     onDismiss: () -> Unit,
@@ -760,44 +723,202 @@ private fun PersonSelectorDialog(
 }
 
 @Composable
+private fun AddressShortForm(
+    title: String,
+    address: Address?,
+    onCreateSelector: () -> AddressSelectorController,
+    onAddressChange: (Address?) -> Unit,
+) {
+    val controller = remember(title) { AddressShortFragmentController(title, onAddressChange) }
+    LaunchedEffect(address) { controller.setAddress(address) }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, fontWeight = FontWeight.Bold, color = Navy)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            OutlinedTextField(
+                value = address?.id?.toString().orEmpty(),
+                onValueChange = {},
+                label = { Text("ID") },
+                readOnly = true,
+                modifier = Modifier.width(70.dp),
+                singleLine = true,
+            )
+            OutlinedTextField(
+                value = address?.fullAddress1.orEmpty(),
+                onValueChange = {},
+                label = { Text("Dirección") },
+                readOnly = true,
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+            )
+            OutlinedTextField(
+                value = address?.fullAddress2.orEmpty(),
+                onValueChange = {},
+                label = { Text("Localidad") },
+                readOnly = true,
+                modifier = Modifier.weight(1f),
+                singleLine = true,
+            )
+            FilledTonalIconButton(
+                onClick = controller::openPicker,
+                modifier = Modifier.height(38.dp).width(38.dp),
+            ) {
+                Icon(Icons.Default.Search, contentDescription = "Buscar dirección")
+            }
+            IconButton(
+                onClick = controller::clear,
+                enabled = address != null,
+                modifier = Modifier.height(38.dp).width(38.dp),
+            ) {
+                Icon(Icons.Default.Clear, contentDescription = "Limpiar dirección")
+            }
+        }
+    }
+    if (controller.pickerOpen) {
+        val selector = remember { onCreateSelector() }
+        /*
+        AddressSelectorDialog(controller = selector, onDismiss = { controller.pickerOpen = false }) {
+            controller.select(it)
+        }
+
+         */
+        AddressSelectorDialog(
+            controller = selector,
+            onDismiss = { controller.pickerOpen = false },
+            onSelect = { controller.select(it)})
+    }
+}
+
+@Composable
 private fun AddressSelectorDialog(
     controller: AddressSelectorController,
     onDismiss: () -> Unit,
-    onSelected: (Address) -> Unit,
+    onSelect: (Address?) -> Unit,
 ) {
+    val searchFocusRequester = remember { FocusRequester() }
+    LaunchedEffect(controller.createMode){
+        if (!controller.createMode) {
+            searchFocusRequester.requestFocus()
+        }
+    }
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Seleccionar o Registrar Dirección") },
         text = {
-            Column(Modifier.width(700.dp).height(430.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.width(780.dp).height(460.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(
                         controller.filter,
                         { controller.filter = it },
-                        label = { Text("Filtrar direcciones") },
-                        modifier = Modifier.weight(1f),
+                        label = { Text("Filtrar direcciones (calle, número, CP, población...)") },
+                        singleLine = true,
+                        modifier = Modifier
+                            .weight(1f)
+                            .focusRequester(searchFocusRequester)
+                            .onPreviewKeyEvent { event ->
+                                if (event.type == KeyEventType.KeyDown &&
+                                    (event.key == Key.Enter || event.key == Key.NumPadEnter)
+                                ) {
+                                    controller.search()
+                                    true
+                                } else {
+                                    false
+                                }
+                            }
                     )
-                    Button(onClick = { controller.createMode = true }) { Text("Nueva dirección") }
+                    Button(onClick = controller::search) { Text("Buscar") }
+                    OutlinedButton(onClick = { controller.createMode = true }) { Text("Nueva dirección") }
                 }
                 if (controller.createMode) {
                     AddressForm(controller.addressForm)
+                    controller.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                        TextButton(onClick = { controller.createMode = false }) { Text("Cancelar") }
-                        Button(onClick = { onSelected(controller.createAddress()) }) { Text("Crear y seleccionar") }
+                        // FMMP -> Aquí
+                        TextButton(onClick = {
+                            controller.cancelCreate()
+                            //controller.error = null
+                            //controller.createMode = false
+                        }) { Text("Cancelar") }
+                        Button(onClick = {
+                            controller.createAndSaveAddress()?.let(onSelect)
+                        }) { Text("Crear y seleccionar") }
                     }
                 } else {
+                    val weights = listOf(2f, 0.8f, 0.7f, 0.7f, 1f, 1.4f, 1.2f)
                     Row(Modifier.fillMaxWidth()) {
-                        listOf("Calle", "Número", "Piso", "Letra", "Cód. Postal", "Población", "Provincia").forEach {
-                            Text(it, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        }
+                        listOf("Calle", "Número", "Piso", "Letra", "Cód. Postal", "Población", "Provincia")
+                            .forEachIndexed { index, title ->
+                                Text(title, fontWeight = FontWeight.Bold, modifier = Modifier.weight(weights[index]))
+                            }
                     }
                     HorizontalDivider()
-                    Text("No se encontraron registros.", modifier = Modifier.padding(12.dp))
+                    if (controller.results.isEmpty()) {
+                        Text("No se encontraron registros.", modifier = Modifier.padding(12.dp), color = Color.Gray)
+                    } else {
+                        LazyColumn(Modifier.weight(1f)) {
+                            items(controller.results) { address ->
+                                val selected = address == controller.selectedAddress
+                                val interactionSource = remember(address) { MutableInteractionSource() }
+                                val isHovered by interactionSource.collectIsHoveredAsState()
+
+                                val rowBackground = when {
+                                    selected -> Color(0xFFD6EAF8)
+                                    isHovered -> Color(0xFFEBF5FB)
+                                    else -> Color.Transparent
+                                }
+
+                                Row(
+                                    Modifier.fillMaxWidth()
+                                        .hoverable(interactionSource)
+                                        .background(rowBackground)
+                                        .pointerInput(address) {
+                                            detectTapGestures(
+                                                onTap = {
+                                                    if (address == controller.selectedAddress) {
+                                                        controller.clearSelection()
+                                                    } else {
+                                                        controller.select(address)
+                                                    }
+                                                },
+                                                onDoubleTap = {
+                                                    controller.select(address)
+                                                    onSelect(address)
+                                                },
+                                            )
+                                        }
+                                        .padding(vertical = 6.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    val values = listOf(
+                                        address.streetName.orEmpty(),
+                                        address.streetNumber.orEmpty(),
+                                        address.floor.orEmpty(),
+                                        address.door.orEmpty(),
+                                        address.postalCode.orEmpty(),
+                                        address.city.orEmpty(),
+                                        address.province.orEmpty(),
+                                    )
+                                    values.forEachIndexed { index, value ->
+                                        Text(value, modifier = Modifier.weight(weights[index]))
+                                    }
+                                }
+                                HorizontalDivider(color = Color(0xFFE5E7E9))
+                            }
+                        }
+                    }
                     controller.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = controller::requireSelection) { Text("Aceptar selección") } },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val selected = controller.selectedAddress
+                    if (selected != null) onSelect(selected) else controller.requireSelection()
+                },
+                enabled = !controller.createMode && controller.selectedAddress != null,
+            ) { Text("Aceptar selección") }
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cerrar") } },
     )
 }
@@ -1130,188 +1251,50 @@ internal fun StartupFailure(message: String, onClose: () -> Unit) {
         confirmButton = { TextButton(onClick = onClose) { Text("Cerrar") } },
     )
 }
-
 /**
  * Old Section
  */
-@Composable
-private fun PersonSearcherOld(
-    role: PersonRole,
-    selected: Person?,
-    modifier: Modifier = Modifier,
-    onOpen: (PersonRole) -> Unit,
-    onPersonSelected: (PersonRole, Person?) -> Unit,
-) {
-    val controller = remember(role) {
-        PersonSearcherFragmentController(role, onPersonSelected)
-    }
-    LaunchedEffect(selected) {
-        controller.setPerson(selected)
-    }
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(role.fieldLabel, fontWeight = FontWeight.Bold, color = Navy)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedTextField(
-                value = controller.selectedPerson?.fullName.orEmpty(),
-                onValueChange = {},
-                readOnly = true,
-                modifier = Modifier.weight(1f),
-                singleLine = true,
-            )
-            OutlinedButton(onClick = { onOpen(role) }) { Text("Buscar") }
-            OutlinedButton(onClick = controller::clear, enabled = selected != null) { Text("Limpiar") }
-        }
-    }
-}
 
 @Composable
-private fun AddressShortFormOld(
-    title: String,
-    address: Address?,
-    onAddressChanged: (Address?) -> Unit,
+private fun AddressSelectorDialogOld(
+    controller: AddressSelectorController,
+    onDismiss: () -> Unit,
+    onSelect: (Address?) -> Unit,
 ) {
-    val controller = remember(title) { AddressShortFragmentController(title, onAddressChanged) }
-    LaunchedEffect(address) { controller.setAddress(address) }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title, fontWeight = FontWeight.Bold, color = Navy)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedTextField(
-                value = address?.id?.toString().orEmpty(),
-                onValueChange = {},
-                label = { Text("ID") },
-                readOnly = true,
-                modifier = Modifier.width(70.dp),
-                singleLine = true,
-            )
-            OutlinedTextField(
-                value = address?.fullAddress1.orEmpty(),
-                onValueChange = {},
-                label = { Text("Dirección") },
-                readOnly = true,
-                modifier = Modifier.weight(1f),
-                singleLine = true,
-            )
-            OutlinedTextField(
-                value = address?.fullAddress2.orEmpty(),
-                onValueChange = {},
-                label = { Text("Localidad") },
-                readOnly = true,
-                modifier = Modifier.weight(1f),
-                singleLine = true,
-            )
-            OutlinedButton(onClick = controller::openPicker) { Text("Buscar") }
-            OutlinedButton(onClick = controller::clear, enabled = address != null) { Text("Limpiar") }
-        }
-    }
-    if (controller.pickerOpen) {
-        val selector = remember { AddressSelectorController() }
-        AddressSelectorDialog(selector, onDismiss = { controller.pickerOpen = false }) {
-            controller.select(it)
-        }
-    }
-}
-
-@Composable
-private fun GenderChooserOld(
-    label: String,
-    controller: GenderFragmentController,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-) {
-    Column(modifier) {
-        Text("$label:")
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            RadioButton(
-                selected = controller.gender == GenderEnum.M,
-                onClick = { controller.select(GenderEnum.M) },
-                enabled = enabled,
-            )
-            Text("Varón", Modifier.clickable(enabled) { controller.select(GenderEnum.M) })
-            RadioButton(
-                selected = controller.gender == GenderEnum.F,
-                onClick = { controller.select(GenderEnum.F) },
-                enabled = enabled,
-            )
-            Text("Mujer", Modifier.clickable(enabled) { controller.select(GenderEnum.F) })
-        }
-    }
-}
-
-@Composable
-internal fun ComposeMasterPasswordScreenOld(
-    firstSetup: Boolean,
-    error: String?,
-    onSubmit: (CharArray) -> Unit,
-    onCancel: () -> Unit,
-) {
-    var password by remember(firstSetup) { mutableStateOf("") }
-    var confirmation by remember(firstSetup) { mutableStateOf("") }
-    var validationError by remember(firstSetup) { mutableStateOf<String?>(null) }
-
     AlertDialog(
-        onDismissRequest = onCancel,
-        title = {
-            Text(if (firstSetup) "Primera configuración" else "Acceso a la base de datos")
-        },
+        onDismissRequest = onDismiss,
+        title = { Text("Seleccionar o Registrar Dirección") },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(
-                    if (firstSetup) {
-                        "Crea una contraseña maestra para proteger la base de datos."
-                    } else {
-                        "Introduce la contraseña maestra."
-                    },
-                )
-                OutlinedTextField(
-                    value = password,
-                    onValueChange = {
-                        password = it
-                        validationError = null
-                    },
-                    label = { Text("Contraseña maestra") },
-                    visualTransformation = PasswordVisualTransformation(),
-                    singleLine = true,
-                )
-                if (firstSetup) {
+            Column(Modifier.width(700.dp).height(430.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
-                        value = confirmation,
-                        onValueChange = {
-                            confirmation = it
-                            validationError = null
-                        },
-                        label = { Text("Repite la contraseña") },
-                        visualTransformation = PasswordVisualTransformation(),
-                        singleLine = true,
+                        controller.filter,
+                        { controller.filter = it },
+                        label = { Text("Filtrar direcciones") },
+                        modifier = Modifier.weight(1f),
                     )
+                    Button(onClick = { controller.createMode = true }) { Text("Nueva dirección") }
                 }
-                (validationError ?: error)?.let {
-                    Text(it, color = MaterialTheme.colorScheme.error)
-                }
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    when {
-                        password.isBlank() -> validationError = "La contraseña no puede estar vacía."
-                        firstSetup && password != confirmation ->
-                            validationError = "Las contraseñas no coinciden."
-                        else -> {
-                            val secret = password.toCharArray()
-                            password = ""
-                            confirmation = ""
-                            validationError = null
-                            onSubmit(secret)
+                if (controller.createMode) {
+                    AddressForm(controller.addressForm)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton(onClick = { controller.createMode = false }) { Text("Cancelar") }
+                        Button(onClick = { onSelect(controller.createAndSaveAddress()) }) { Text("Crear y seleccionar") }
+                    }
+                } else {
+                    Row(Modifier.fillMaxWidth()) {
+                        listOf("Calle", "Número", "Piso", "Letra", "Cód. Postal", "Población", "Provincia").forEach {
+                            Text(it, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                         }
                     }
-                },
-            ) {
-                Text(if (firstSetup) "Crear" else "Desbloquear")
+                    HorizontalDivider()
+                    Text("No se encontraron registros.", modifier = Modifier.padding(12.dp))
+                    controller.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                }
             }
         },
-        dismissButton = {
-            TextButton(onClick = onCancel) { Text("Cancelar") }
-        },
+        confirmButton = { TextButton(onClick = controller::requireSelection) { Text("Aceptar selección") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cerrar") } },
     )
 }
 

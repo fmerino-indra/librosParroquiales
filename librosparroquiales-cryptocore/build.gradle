@@ -1,0 +1,40 @@
+plugins {
+    id 'java-library'
+}
+
+dependencies {
+    implementation platform('org.springframework.boot:spring-boot-dependencies:3.4.1')
+    implementation 'org.springframework.boot:spring-boot-starter-json'
+    api 'com.h2database:h2'
+
+    testImplementation('org.springframework.boot:spring-boot-starter-test') {
+        exclude group: 'org.junit.vintage', module: 'junit-vintage-engine'
+    }
+    testImplementation 'org.mockito:mockito-core'
+    testImplementation 'org.springframework.security:spring-security-test'
+    
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2' // o la versión que uses
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    
+}
+
+
+def springActiveProfile = providers.gradleProperty('springActiveProfile').orElse('h2')
+
+tasks.named('processResources') {
+    inputs.property('springActiveProfile', springActiveProfile)
+
+    filesMatching('application.yaml') {
+        filter(
+            org.apache.tools.ant.filters.ReplaceTokens,
+            tokens: ['spring.active.profile': springActiveProfile.get()]
+        )
+    }
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform {
+        includeTags 'unit'
+    }
+}
+

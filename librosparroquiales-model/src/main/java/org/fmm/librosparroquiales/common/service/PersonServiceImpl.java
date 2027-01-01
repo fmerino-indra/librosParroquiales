@@ -21,7 +21,7 @@ import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Predicate;
 
 @Service(value = "PersonService")
-public class PersonServiceImpl implements PersonService {
+public class PersonServiceImpl extends AbstractServiceImpl implements PersonService {
 
 	@Autowired
 	private PersonRepository personRepository;
@@ -83,6 +83,13 @@ public class PersonServiceImpl implements PersonService {
 			if (gender != null) {
 				predicates.add(cb.equal(root.get("gender"), gender));
 			}
+
+			/**
+			 WHERE gender = 'M'
+			 AND (name LIKE '%juan%' OR surname1 LIKE '%juan%' OR surname2 LIKE '%juan%')
+			 AND (name LIKE '%pérez%' OR surname1 LIKE '%pérez%' OR surname2 LIKE '%pérez%')
+			 */
+
 			if (rawCriteria != null && !rawCriteria.isBlank()) {
 				// Normalizamos también lo que escribe el usuario en Java (quita tildes y pasa a minúsculas)
 				String cleanInput = stripAccent(rawCriteria.trim().toLowerCase());
@@ -108,30 +115,4 @@ public class PersonServiceImpl implements PersonService {
 		});
 	}
 
-	/**
-	 * Realiza sentencias como esta:
-	 * sql
-			WHERE gender = 'M'
-			  AND (name LIKE '%juan%' OR surname1 LIKE '%juan%' OR surname2 LIKE '%juan%')
-			  AND (name LIKE '%pérez%' OR surname1 LIKE '%pérez%' OR surname2 LIKE '%pérez%')
-	 * @param cb
-	 * @param field
-	 * @return
-	 */
-	// Quita tildes en SQL (H2 / PostgreSQL / Oracle)
-	private Expression<String> normalize(CriteriaBuilder cb, Expression<String> field) {
-		return cb.function(
-			"TRANSLATE", 
-			String.class,
-			cb.lower(field),
-			cb.literal("áéíóúäëïöüâêîôûàèìòùñ"),
-			cb.literal("aeiouaeiouaeiouaeioun")
-		);
-	}
-	
-	// Quita tildes en el texto introducido por el usuario en Java
-	private String stripAccent(String input) {
-		return Normalizer.normalize(input, Normalizer.Form.NFD)
-			.replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
-	}
 }

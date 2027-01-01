@@ -13,6 +13,7 @@ import androidx.compose.ui.window.application
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.fmm.librosparroquiales.common.service.AddressService
 import org.fmm.librosparroquiales.common.service.BaptismRequestService
 import org.fmm.librosparroquiales.common.service.PersonService
 import org.springframework.boot.WebApplicationType
@@ -58,6 +59,7 @@ fun main(args: Array<String>) {
                                 BaptismFormController(
                                     context.getBean(BaptismRequestService::class.java),
                                     context.getBean(PersonService::class.java),
+                                    context.getBean(AddressService::class.java),
                                 ),
                                 BaptismCertificateController(
                                     context.getBean(BaptismRequestService::class.java),

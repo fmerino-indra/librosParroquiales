@@ -13,6 +13,7 @@ import org.fmm.librosparroquiales.common.model.baptism.Father
 import org.fmm.librosparroquiales.common.model.baptism.GrandFather
 import org.fmm.librosparroquiales.common.model.baptism.GrandMother
 import org.fmm.librosparroquiales.common.model.baptism.Mother
+import org.fmm.librosparroquiales.common.service.AddressService
 import org.fmm.librosparroquiales.common.service.BaptismRequestService
 import org.fmm.librosparroquiales.common.service.PersonService
 import org.fmm.librosparroquiales.common.util.enums.BaptismRelativeEnum
@@ -242,13 +243,65 @@ class AddressFragmentController {
     }
 }
 
-class AddressSelectorController {
+class AddressSelectorController(private val addressService: AddressService) {
     var filter by mutableStateOf("")
     var createMode by mutableStateOf(false)
+
+    var selectedAddress by mutableStateOf<Address?>(null)
+        private set
+
     var error by mutableStateOf<String?>(null)
+        private set
+
+    val results = mutableStateListOf<Address>()
+
     val addressForm = AddressFragmentController()
 
-    fun createAddress(): Address = addressForm.createAddress()
+    init {
+        search()
+    }
+
+    fun search() {
+        try {
+            selectedAddress = null
+            results.clear()
+            results.addAll(addressService.findAddressByCriteria(filter.trim()))
+            error = null
+        } catch (exception: Exception) {
+            error = exception.message ?: "No se pudieron buscar direcciones."
+        }
+    }
+
+    fun select(address: Address) {
+        selectedAddress = address
+        error = null
+    }
+
+    fun clearSelection() {
+        selectedAddress = null
+    }
+
+    fun cancelCreate() {
+        error = null
+        createMode = false
+    }
+    fun createAndSaveAddress(): Address? {
+        if (addressForm.street.isBlank() || addressForm.number.isBlank() ||
+            addressForm.postalCode.isBlank() || addressForm.city.isBlank()
+        ) {
+            error = "Por favor, rellene Calle, Número, Código Postal y Población."
+            return null
+        }
+        return try {
+            val saved = addressService.save(addressForm.createAddress())
+            selectedAddress = saved
+            error = null
+            saved
+        } catch (exception: Exception) {
+            error = exception.message ?: "No se pudo guardar la dirección."
+            null
+        }
+    }
 
     fun requireSelection() {
         error = "Por favor, seleccione una dirección de la lista o cree una nueva en el panel lateral."
@@ -257,7 +310,7 @@ class AddressSelectorController {
 
 class AddressShortFragmentController(
     val panelTitle: String,
-    private val onAddressChanged: (Address?) -> Unit,
+    private val onAddressChange: (Address?) -> Unit,
 ) {
     var selectedAddress by mutableStateOf<Address?>(null)
         private set
@@ -267,15 +320,19 @@ class AddressShortFragmentController(
         pickerOpen = true
     }
 
-    fun select(address: Address) {
-        selectedAddress = address
-        pickerOpen = false
-        onAddressChanged(address)
+    fun select(address: Address?) {
+        if (address == null)
+            clear()
+        else {
+            selectedAddress = address
+            pickerOpen = false
+            onAddressChange(address)
+        }
     }
 
     fun clear() {
         selectedAddress = null
-        onAddressChanged(null)
+        onAddressChange(null)
     }
 
     fun setAddress(address: Address?) {
@@ -310,6 +367,7 @@ class ParentFormController(person: Person, role: BaptismRelativeEnum) {
 class BaptismFormController(
     private val baptismRequestService: BaptismRequestService,
     private val personService: PersonService,
+    private val addressService: AddressService
 ) {
     var request by mutableStateOf(BaptismRequest())
         private set
@@ -496,6 +554,10 @@ class BaptismFormController(
         }
     }
 
+    // Antes: openAddressPicker
+    fun createController(): AddressSelectorController =
+        AddressSelectorController(addressService)
+
     fun setAddress(kind: String, address: Address?) {
         when (kind) {
             "candidate" -> candidateAddress = address
@@ -584,10 +646,15 @@ class BaptismFormController(
             request.father?.address = fatherAddress
             request.mother?.address = motherAddress
             celebrationDate.toLocalDateOrNull()?.let { request.appointment = it }
+
             request.isCelebrated = false
+            request.isCelebrated = book.isNotBlank() && sheet.isNotBlank() && number.isNotBlank()
+                    && celebrationDate.isNotBlank()
+
             if (book.isNotBlank()) request.book = book.trim().toInt()
             if (sheet.isNotBlank()) request.sheet = sheet.trim().toInt()
             if (number.isNotBlank()) request.number = number.trim().toInt()
+
             baptismRequestService.baptismRequestCreate(request)
             notice = "El registro del bautismo se ha guardado con éxito en la base de datos."
             error = null
