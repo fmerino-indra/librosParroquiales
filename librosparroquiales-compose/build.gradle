@@ -32,7 +32,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation project(':librosparroquiales-model')
-    implementation project(':librosparroquiales-web')
+    implementation project(':librosparroquiales-cryptocore')
 }
 
 kotlin {

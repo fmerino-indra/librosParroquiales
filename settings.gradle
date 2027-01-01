@@ -1,5 +1,5 @@
 rootProject.name = 'librosparroquiales'
 
 include 'librosparroquiales-model'
-include 'librosparroquiales-web'
+include 'librosparroquiales-cryptocore'
 include 'librosparroquiales-compose'
